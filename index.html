@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>11월 하루 한장 (개인 태블릿 - 달력연동 & 글자잠금 완성본)</title>
+    <title>12월 하루 한장 (개인 태블릿 - 자동저장 완성본)</title>
     <style>
         :root {
             --main-bg: #fdfcf0;
@@ -14,7 +14,9 @@
             --puzzle-border: #7986cb;
         }
         
-        html, body { overscroll-behavior: none; }
+        html, body {
+            overscroll-behavior: none; /* 태블릿 당겨서 새로고침 방지 */
+        }
 
         body { 
             font-family: 'Nanum Gothic', 'Malgun Gothic', sans-serif; background-color: #f0f2f5; margin: 0; display: flex; flex-direction: column; 
@@ -23,7 +25,7 @@
         }
         
         .progress-container { width: 100%; background: #e0e0e0; height: 12px; position: fixed; top: 0; z-index: 1000; }
-        .progress-bar { height: 100%; background: #4a90e2; width: 12.5%; transition: width 0.4s ease; }
+        .progress-bar { height: 100%; background: #4a90e2; width: 10%; transition: width 0.4s ease; }
 
         .container { flex: 1; display: flex; justify-content: center; align-items: center; padding: 10px; margin-top: 20px; }
         
@@ -32,39 +34,18 @@
             background: white; padding: 25px; padding-bottom: 60px; border-radius: 25px; 
             box-shadow: 0 15px 40px rgba(0,0,0,0.1); border: 2px solid #e0e0e0;
             flex-direction: column; align-items: center; justify-content: space-between; overflow-y: auto;
-            overscroll-behavior-y: contain; position: relative;
+            overscroll-behavior-y: contain;
         }
         .step-section.active { display: flex; animation: fadeIn 0.4s; }
         @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
 
-        h2 { font-size: 2.3rem; color: #333; margin: 0 0 10px 0; border-bottom: 5px solid var(--accent-color); padding-bottom: 5px; text-align: center; width: 100%; }
+        h2 { font-size: 2.5rem; color: #333; margin: 0 0 10px 0; border-bottom: 5px solid var(--accent-color); padding-bottom: 5px; text-align: center; width: 100%; }
 
-        .nav-footer { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; padding: 15px 0; margin-top: auto; margin-bottom: 40px; }
+        .nav-footer { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; padding: 15px 0; margin-top: auto; margin-bottom: 50px; }
         .btn { padding: 12px 25px; font-size: 1.4rem; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; color: white; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
         .btn:active { transform: scale(0.95); }
         .btn-next { background: var(--next-btn); padding: 12px 40px; font-size: 1.6rem; }
         .btn-prev { background: var(--prev-btn); padding: 12px 40px; font-size: 1.6rem; }
-
-        /* 아이패드 캘린더 추가 전용 버튼 */
-        .btn-ical {
-            background: linear-gradient(135deg, #e53935, #d81b60); color: white;
-            padding: 14px 28px; font-size: 1.5rem; border: none; border-radius: 16px;
-            cursor: pointer; font-weight: 900; box-shadow: 0 6px 15px rgba(216, 27, 96, 0.35);
-            display: inline-flex; align-items: center; gap: 10px; transition: 0.2s;
-        }
-        .btn-ical:active { transform: scale(0.95); }
-
-        /* 교사용 글자 잠금 설정 버튼 및 배지 */
-        .teacher-lock-btn {
-            position: absolute; top: 20px; right: 25px; background: #eceff1; color: #455a64;
-            border: 2px solid #cfd8dc; padding: 8px 14px; border-radius: 12px; font-size: 1rem;
-            font-weight: bold; cursor: pointer; z-index: 10;
-        }
-        .lock-badge {
-            display: none; background: #d32f2f; color: white; font-size: 0.9rem;
-            padding: 3px 10px; border-radius: 20px; margin-top: 4px; font-weight: bold;
-        }
-        .name-card.locked-student .lock-badge { display: inline-block; }
 
         /* Step 0: 개인 이름 & 실제 사진 선택 카드 */
         .name-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; width: 88%; max-width: 820px; margin-top: 10px; }
@@ -72,10 +53,10 @@
             background: white; border: 4px solid #4fc3f7; border-radius: 20px; padding: 18px 12px; 
             font-size: 1.8rem; font-weight: bold; color: #0277bd; text-align: center; cursor: pointer; 
             transition: 0.2s; box-shadow: 0 6px 12px rgba(0,0,0,0.06);
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
         }
         .name-cardPhoto {
-            width: 110px; height: 110px; border-radius: 50%; object-fit: cover;
+            width: 115px; height: 115px; border-radius: 50%; object-fit: cover;
             border: 4px solid #e1f5fe; box-shadow: 0 4px 8px rgba(0,0,0,0.12); background: #f5f5f5;
             transition: 0.2s;
         }
@@ -140,28 +121,11 @@
         .pop-animation { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 80% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
 
-        /* 급식 모드 (그림 매칭 + 글자 잠금 학생용 텍스트 입력창) */
+        /* 급식 모드 (그림 매칭 전용) */
         .hidden { display: none !important; }
         .btn-select-icon { font-size: 3rem; width: 85px; height: 85px; padding: 0; display: flex; justify-content: center; align-items: center; background: #fff9c4; border: 3px solid #fbc02d; border-radius: 15px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: 0.2s; }
         .btn-select-icon:active { transform: scale(0.9); }
         
-        .meal-text-lock-input {
-            display: none; width: 115px; padding: 8px 6px; font-size: 1.15rem; font-weight: 900;
-            text-align: center; border: 3px solid #e53935; border-radius: 10px; background: #fff8e1;
-            color: #b71c1c; outline: none;
-        }
-        .meal-text-lock-input.filled-ok { border-color: #4caf50; background: #e8f5e9; color: #1b5e20; }
-        .lock-warning-banner {
-            display: none; background: #ffebee; border: 3px solid #ef5350; color: #c62828;
-            padding: 10px 18px; border-radius: 14px; font-size: 1.25rem; font-weight: 900;
-            margin-bottom: 12px; text-align: center; animation: shake 0.4s ease;
-        }
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-8px); }
-            75% { transform: translateX(8px); }
-        }
-
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 9999; align-items: center; justify-content: center; }
         .modal-content2 { background: white; padding: 25px; border-radius: 20px; width: 90%; max-width: 550px; text-align: center; }
         
@@ -170,14 +134,13 @@
         .cat-btn span { font-size: 0.95rem; font-weight: bold; color: #555; margin-top: 5px; }
         .cat-btn:active { background: #e3f2fd; border-color: #2196f3; transform: scale(0.95); }
         
-        .menu-tab-btn { font-size: 1.6rem; min-width: 65px; height: 65px; display:flex; justify-content:center; align-items:center; gap: 4px; border-radius: 15px; border: 3px solid #ccc; background-color: white; cursor: pointer; margin: 4px; padding: 0 12px; font-weight: 900; }
+        .menu-tab-btn { font-size: 2.3rem; min-width: 65px; height: 65px; display:flex; justify-content:center; align-items:center; border-radius: 15px; border: 3px solid #ccc; background-color: white; cursor: pointer; margin: 4px; padding: 0 10px; }
         .menu-tab-btn.active { border-color: #ff9800; background-color: #fff3e0; transform: scale(1.08); box-shadow: 0 5px 15px rgba(255,152,0,0.3); }
         .menu-tab-btn.done { background-color: #c8e6c9; border-color: #4caf50; opacity: 0.85; }
         
         .toolbar { background: #e3f2fd; padding: 10px; border-radius: 12px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; width: 100%; box-sizing: border-box; }
         .mode-btn { font-size: 18px; padding: 10px 15px; border: 2px solid #90caf9; background: white; border-radius: 8px; cursor: pointer; font-weight: bold; }
         .mode-btn.active { background: #2196f3; color: white; border-color: #1565c0; }
-        .mode-btn.locked-disabled { background: #e0e0e0 !important; color: #9e9e9e !important; border-color: #bdbdbd !important; cursor: not-allowed; }
         .brush-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #ccc; background: white; font-size: 20px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
         .brush-btn.active { border: 4px solid #3f51b5; background: #e8eaf6; }
         
@@ -191,79 +154,17 @@
         
         .tray-text { 
             position: absolute; transform: translate(-50%, -50%); 
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            width: 100%; height: 100%; pointer-events: none; font-weight: 900; color: #222;
-            text-shadow: 2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff;
+            display: flex; align-items: center; justify-content: center;
+            width: 100%; height: 100%; pointer-events: none;
         }
-        #pos0 { left: 26%; top: 68%; font-size: clamp(1.8rem, 5vw, 3.8rem); width: 35%; height: 30%; } 
-        #pos1 { left: 74%; top: 68%; font-size: clamp(1.8rem, 5vw, 3.8rem); width: 35%; height: 30%; } 
-        #pos2 { left: 19%; top: 25%; font-size: clamp(1.3rem, 3.8vw, 2.8rem); width: 22%; height: 25%; } 
-        #pos3 { left: 41%; top: 25%; font-size: clamp(1.1rem, 3.2vw, 2.4rem); width: 18%; height: 20%; } 
-        #pos4 { left: 59%; top: 25%; font-size: clamp(1.1rem, 3.2vw, 2.4rem); width: 18%; height: 20%; } 
-        #pos5 { left: 81%; top: 25%; font-size: clamp(1.3rem, 3.8vw, 2.8rem); width: 22%; height: 25%; } 
+        #pos0 { left: 26%; top: 68%; font-size: clamp(2.5rem, 8vw, 5.5rem); width: 35%; height: 30%; } 
+        #pos1 { left: 74%; top: 68%; font-size: clamp(2.5rem, 8vw, 5.5rem); width: 35%; height: 30%; } 
+        #pos2 { left: 19%; top: 25%; font-size: clamp(1.5rem, 5vw, 3.8rem); width: 22%; height: 25%; } 
+        #pos3 { left: 41%; top: 25%; font-size: clamp(1.2rem, 4vw, 3.3rem); width: 18%; height: 20%; } 
+        #pos4 { left: 59%; top: 25%; font-size: clamp(1.2rem, 4vw, 3.3rem); width: 18%; height: 20%; } 
+        #pos5 { left: 81%; top: 25%; font-size: clamp(1.5rem, 5vw, 3.8rem); width: 22%; height: 25%; } 
 
-        /* --- STEP 5: 5가지 하루 기록 체크리스트 전용 스타일 --- */
-        .checklist-board {
-            width: 100%; max-width: 920px; display: flex; flex-direction: column; gap: 12px;
-        }
-        .check-row-card {
-            background: #fafafa; border: 3px solid #cfd8dc; border-radius: 20px;
-            padding: 12px 18px; display: flex; align-items: center; gap: 14px;
-            transition: all 0.25s ease; box-sizing: border-box;
-        }
-        .check-row-card.checked {
-            background: #f1f8e9; border-color: #4caf50; box-shadow: 0 5px 14px rgba(76, 175, 80, 0.2);
-        }
-        .check-box-btn {
-            font-size: 2.3rem; line-height: 1; cursor: pointer; min-width: 45px; text-align: center;
-            transition: transform 0.2s;
-        }
-        .check-box-btn:active { transform: scale(0.85); }
-        .check-row-title {
-            font-size: 1.35rem; font-weight: 900; color: #37474f; min-width: 155px;
-        }
-        .check-row-card.checked .check-row-title { color: #1b5e20; }
-
-        .check-options-wrap {
-            display: flex; flex-wrap: wrap; gap: 10px; flex: 1; align-items: center;
-        }
-        .pic-choice-chip {
-            background: white; border: 3px solid #b0bec5; border-radius: 16px;
-            padding: 8px 15px; cursor: pointer; display: flex; align-items: center; gap: 8px;
-            font-size: 1.25rem; font-weight: 900; color: #333; transition: 0.18s;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
-        }
-        .pic-choice-chip .c-ico { font-size: 2rem; line-height: 1; }
-        .pic-choice-chip:active { transform: scale(0.94); }
-        .pic-choice-chip.selected {
-            border-color: #ff9800; background: #fff8e1; color: #e65100;
-            transform: scale(1.05); box-shadow: 0 5px 12px rgba(255, 152, 0, 0.35);
-        }
-
-        .self-write-input {
-            padding: 8px 12px; font-size: 1.15rem; font-weight: bold; border: 2px dashed #90caf9;
-            border-radius: 12px; width: 150px; outline: none; background: #fff; color: #1a237e;
-        }
-        .self-write-input:focus { border-style: solid; border-color: #1e88e5; background: #e3f2fd; }
-
-        .memo-trace-wrapper {
-            position: relative; width: 100%; max-width: 920px; height: 110px; background: #fffde7;
-            border: 4px dashed #00897b; border-radius: 18px; overflow: hidden; touch-action: none;
-        }
-        #memoTraceCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none; }
-
-        .history-log-box {
-            width: 100%; max-width: 920px; background: #e8eaf6; border: 3px solid #7986cb; border-radius: 18px;
-            padding: 10px 16px; box-sizing: border-box; margin-top: 6px;
-        }
-        .history-list { display: flex; gap: 10px; overflow-x: auto; padding: 4px 0; }
-        .history-chip {
-            min-width: 230px; background: white; border: 3px solid #5c6bc0; border-radius: 14px;
-            padding: 8px 12px; font-size: 1rem; font-weight: bold; color: #333; box-shadow: 0 3px 6px rgba(0,0,0,0.06);
-            cursor: pointer; flex-shrink: 0;
-        }
-
-        /* 감정 그리드 */
+        /* 감정 그리드 (개인 모드 1인 집중형 + 실제 사진) */
         .emotion-6grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
         .emotion-6grid.single-mode { display: flex; justify-content: center; align-items: center; width: 100%; min-height: 240px; }
         .emotion-6grid.single-mode .student-thermometer { width: 90%; max-width: 450px; padding: 25px; margin: 10px 0; }
@@ -280,7 +181,7 @@
         .summary-grid { 
             display: grid; 
             grid-template-columns: repeat(6, 1fr); 
-            gap: 12px; 
+            gap: 15px; 
             width: 100%; 
             flex: 1; 
             padding-bottom: 10px; 
@@ -301,7 +202,7 @@
         .summary-card h3 { 
             margin: 0 0 8px 0; 
             color: #3949ab; 
-            font-size: 1.25rem; 
+            font-size: 1.3rem; 
             border-bottom: 2px solid #e8eaf6; 
             padding-bottom: 5px; 
             width: 100%; 
@@ -311,18 +212,12 @@
         #card-emotion { grid-column: span 2; }
         #card-date { grid-column: span 2; justify-content: center; }
         #card-weather { grid-column: span 2; justify-content: center; }
-        #card-timetable { grid-column: span 2; }
-        #card-meal { grid-column: span 2; overflow: hidden; justify-content: center; }
-        #card-memo { grid-column: span 2; border-color: #4caf50; background: #f1f8e9; }
-
-        @media (max-width: 900px) {
-            #card-timetable, #card-meal, #card-memo { grid-column: span 6; }
-            .check-row-card { flex-direction: column; align-items: flex-start; }
-        }
+        #card-timetable { grid-column: span 3; }
+        #card-meal { grid-column: span 3; overflow: hidden; justify-content: center; }
 
         .student-photo {
-            width: 80px; 
-            height: 80px; 
+            width: 85px; 
+            height: 85px; 
             border-radius: 50%; 
             object-fit: cover; 
             border: 4px solid #ff9800;
@@ -330,6 +225,7 @@
             background: #fff;
         }
 
+        /* 자동 복구 안내 토스트 배너 */
         #restoreToast {
             display: none; position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
             background: rgba(33, 33, 33, 0.9); color: white; padding: 12px 28px; border-radius: 30px;
@@ -344,19 +240,6 @@
 
 <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
 <div id="restoreToast">💾 방금 하던 활동을 안전하게 불러왔어요!</div>
-
-<!-- 교사용: 급식 글자 쓰기 잠금 설정 모달 -->
-<div class="modal-overlay" id="teacherLockModal">
-    <div class="modal-content2">
-        <h3 style="font-size: 1.7rem; color: #c62828; margin-top:0; margin-bottom: 8px;">🔒 급식 글자 쓰기 잠금 설정</h3>
-        <p style="color:#555; font-size:1.1rem; margin-bottom: 15px; line-height: 1.4;">
-            글씨를 쓸 수 있는데 안 쓰고 넘어가려는 학생을 선택해 주세요.<br>
-            <b>(선택된 학생은 급식 메뉴 글자를 직접 타이핑하고 손으로 써야만 다음으로 넘어갑니다)</b>
-        </p>
-        <div id="lockStudentList" style="display:grid; grid-template-columns: repeat(2, 1fr); gap:10px; margin-bottom:20px;"></div>
-        <button class="btn" style="background:#3f51b5; padding:10px 35px;" onclick="closeTeacherLockModal()">설정 완료 ✔️</button>
-    </div>
-</div>
 
 <!-- 12가지 기본 식자재 그림 모달 -->
 <div class="modal-overlay" id="categoryModal">
@@ -383,9 +266,8 @@
 </div>
 
 <div class="container">
-    <!-- Step 0: 개인 선택 (실제 사진 적용 + 교사용 글자 잠금 설정 버튼) -->
+    <!-- Step 0: 개인 선택 (실제 사진 적용) -->
     <section class="step-section active" id="step0">
-        <button class="teacher-lock-btn" onclick="openTeacherLockModal()">🔒 글자 쓰기 잠금 설정</button>
         <h2>👋 나는 누구인가요?</h2>
         <p style="font-size: 1.4rem; color: #555; font-weight: bold; margin: 0 0 10px 0;">내 사진과 이름을 찾아 터치해주세요.</p>
         
@@ -393,32 +275,26 @@
             <div class="name-card" data-name="김민주" onclick="selectStudent(this, '김민주')">
                 <img src="김민주.jpg" class="name-cardPhoto" alt="김민주" onerror="handleImgError(this, '👧🏻')">
                 <div>김민주</div>
-                <span class="lock-badge">✍️ 급식 글자쓰기 필수</span>
             </div>
             <div class="name-card" data-name="김현우" onclick="selectStudent(this, '김현우')">
                 <img src="김현우.jpg" class="name-cardPhoto" alt="김현우" onerror="handleImgError(this, '👦🏻')">
                 <div>김현우</div>
-                <span class="lock-badge">✍️ 급식 글자쓰기 필수</span>
             </div>
             <div class="name-card" data-name="송민서" onclick="selectStudent(this, '송민서')">
                 <img src="송민서.jpg" class="name-cardPhoto" alt="송민서" onerror="handleImgError(this, '👧🏼')">
                 <div>송민서</div>
-                <span class="lock-badge">✍️ 급식 글자쓰기 필수</span>
             </div>
             <div class="name-card" data-name="엽건영" onclick="selectStudent(this, '엽건영')">
                 <img src="엽건영.jpg" class="name-cardPhoto" alt="엽건영" onerror="handleImgError(this, '👦🏽')">
                 <div>엽건영</div>
-                <span class="lock-badge">✍️ 급식 글자쓰기 필수</span>
             </div>
             <div class="name-card" data-name="이 환" onclick="selectStudent(this, '이 환')">
                 <img src="이 환.jpg" class="name-cardPhoto" alt="이 환" onerror="handleImgError(this, '👦🏼')">
                 <div>이 환</div>
-                <span class="lock-badge">✍️ 급식 글자쓰기 필수</span>
             </div>
             <div class="name-card" data-name="임시은" onclick="selectStudent(this, '임시은')">
                 <img src="임시은.jpg" class="name-cardPhoto" alt="임시은" onerror="handleImgError(this, '👧🏽')">
                 <div>임시은</div>
-                <span class="lock-badge">✍️ 급식 글자쓰기 필수</span>
             </div>
         </div>
         <div class="nav-footer">
@@ -426,9 +302,9 @@
         </div>
     </section>
 
-    <!-- Step 1: 11월 달력 읽기 (+ 아이패드 캘린더에 11월 학교 행사 넣기 버튼) -->
+    <!-- Step 1: 12월 달력 읽기 -->
     <section class="step-section" id="step1">
-        <h2>📅 11월 달력 읽기</h2>
+        <h2>📅 12월 달력 읽기</h2>
         <div class="calendar-grid">
             <div class="day-header" style="color:red">일</div>
             <div class="day-header">월</div>
@@ -438,46 +314,44 @@
             <div class="day-header">금</div>
             <div class="day-header" style="color:blue">토</div>
             
-            <div class="day" data-day="1" style="color:red; font-weight:bold;" onclick="selectDay(this, 1)">1</div>
-            <div class="day" data-day="2" onclick="selectDay(this, 2)">2</div>
+            <!-- 2026년 12월 1일 화요일 시작 (일, 월 빈칸 2개, 31일까지) -->
+            <div></div>
+            <div></div>
+            <div class="day" data-day="1" onclick="selectDay(this, 1)">1</div>
+            <div class="day" data-day="2" onclick="selectDay(this, 2)">2<br><span style="display:block; font-size:0.85rem; color:#d32f2f; margin-top:3px;">🥋태권도 수업 시작일</span></div>
             <div class="day" data-day="3" onclick="selectDay(this, 3)">3</div>
-            <div class="day" data-day="4" onclick="selectDay(this, 4)">4<br><span style="display:block; font-size:0.85rem; color:#d32f2f; margin-top:3px;">🥋태권도 수업 시작일</span></div>
-            <div class="day" data-day="5" onclick="selectDay(this, 5)">5</div>           
-            <div class="day" data-day="6" onclick="selectDay(this, 6)">6</div>
-            <div class="day" data-day="7" style="color:blue; font-weight:bold;" onclick="selectDay(this, 7)">7</div>
-            <div class="day" data-day="8" style="color:red; font-weight:bold;" onclick="selectDay(this, 8)">8</div>
+            <div class="day" data-day="4" onclick="selectDay(this, 4)">4<br><span style="display:block; font-size:0.85rem; color:#d32f2f; margin-top:3px;">🍳요리 수업</span></div>
+            <div class="day" data-day="5" style="color:blue; font-weight:bold;" onclick="selectDay(this, 5)">5</div>
+            <div class="day" data-day="6" style="color:red; font-weight:bold;" onclick="selectDay(this, 6)">6</div>
+            <div class="day" data-day="7" onclick="selectDay(this, 7)">7</div>
+            <div class="day" data-day="8" onclick="selectDay(this, 8)">8</div>
             <div class="day" data-day="9" onclick="selectDay(this, 9)">9</div>
             <div class="day" data-day="10" onclick="selectDay(this, 10)">10</div>
-            <div class="day" data-day="11" onclick="selectDay(this, 11)">11</div>
-            <div class="day" data-day="12" onclick="selectDay(this, 12)">12</div>
-            <div class="day" data-day="13" onclick="selectDay(this, 13)">13</div>
-            <div class="day" data-day="14" style="color:blue; font-weight:bold;" onclick="selectDay(this, 14)">14</div>
-            <div class="day" data-day="15" style="color:red; font-weight:bold;" onclick="selectDay(this, 15)">15</div>
+            <div class="day" data-day="11" onclick="selectDay(this, 11)">11<br><span style="display:block; font-size:0.85rem; color:#d32f2f; margin-top:3px;">🍳요리 수업</span></div>
+            <div class="day" data-day="12" style="color:blue; font-weight:bold;" onclick="selectDay(this, 12)">12</div>
+            <div class="day" data-day="13" style="color:red; font-weight:bold;" onclick="selectDay(this, 13)">13</div>
+            <div class="day" data-day="14" onclick="selectDay(this, 14)">14</div>
+            <div class="day" data-day="15" onclick="selectDay(this, 15)">15</div>
             <div class="day" data-day="16" onclick="selectDay(this, 16)">16</div>
             <div class="day" data-day="17" onclick="selectDay(this, 17)">17</div>
-            <div class="day" data-day="18" onclick="selectDay(this, 18)">18</div>
-            <div class="day" data-day="19" style="color:red; font-weight:bold;" onclick="selectDay(this, 19)">19<br><span style="display:block; font-size:0.85rem; color:#d32f2f; margin-top:3px;">🏠재량휴업일</span></div>
-            <div class="day" data-day="20" onclick="selectDay(this, 20)">20</div>
-            <div class="day" data-day="21" style="color:blue; font-weight:bold;" onclick="selectDay(this, 21)">21</div>
-            <div class="day" data-day="22" style="color:red; font-weight:bold;" onclick="selectDay(this, 22)">22</div>
-            <div class="day" data-day="23" onclick="selectDay(this, 23)">23<br><span style="display:block; font-size:0.85rem; color:#d32f2f; margin-top:3px;">🎭예술(연극) 수업</span></div>
-            <div class="day" data-day="24" onclick="selectDay(this, 24)">24</div>
-            <div class="day" data-day="25" onclick="selectDay(this, 25)">25<br><span style="display:block; font-size:0.85rem; color:#d32f2f; margin-top:3px;">🩺결핵검진</span></div>            
-            <div class="day" data-day="26" onclick="selectDay(this, 26)">26<br><span style="display:block; font-size:0.85rem; color:#d32f2f; margin-top:3px;">🩺결핵검진</span></div>
-            <div class="day" data-day="27" onclick="selectDay(this, 27)">27</div>
-            <div class="day" data-day="28" style="color:blue; font-weight:bold;" onclick="selectDay(this, 28)">28</div>
-            <div class="day" data-day="29" style="color:red; font-weight:bold;" onclick="selectDay(this, 29)">29</div>
+            <div class="day" data-day="18" onclick="selectDay(this, 18)">18<br><span style="display:block; font-size:0.85rem; color:#d32f2f; margin-top:3px;">🚌현장체험학습</span></div>
+            <div class="day" data-day="19" style="color:blue; font-weight:bold;" onclick="selectDay(this, 19)">19</div>
+            <div class="day" data-day="20" style="color:red; font-weight:bold;" onclick="selectDay(this, 20)">20</div>
+            <div class="day" data-day="21" onclick="selectDay(this, 21)">21</div>
+            <div class="day" data-day="22" onclick="selectDay(this, 22)">22</div>
+            <div class="day" data-day="23" onclick="selectDay(this, 23)">23<br><span style="display:block; font-size:0.85rem; color:#d32f2f; margin-top:3px;">🥋태권도 수업 종료일</span></div>
+            <div class="day" data-day="24" onclick="selectDay(this, 24)">24<br><span style="display:block; font-size:0.85rem; color:#d32f2f; margin-top:3px;">🎅산타데이 행사</span></div>
+            <div class="day" data-day="25" style="color:red; font-weight:bold;" onclick="selectDay(this, 25)">25</div>
+            <div class="day" data-day="26" style="color:blue; font-weight:bold;" onclick="selectDay(this, 26)">26</div>
+            <div class="day" data-day="27" style="color:red; font-weight:bold;" onclick="selectDay(this, 27)">27</div>
+            <div class="day" data-day="28" onclick="selectDay(this, 28)">28</div>
+            <div class="day" data-day="29" onclick="selectDay(this, 29)">29</div>
             <div class="day" data-day="30" onclick="selectDay(this, 30)">30</div>
+            <div class="day" data-day="31" onclick="selectDay(this, 31)">31</div>
         </div>
         <div id="dateText" class="display-text">날짜를 눌러주세요 👆</div>
         
-        <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:10px;">
-            <button class="btn-ical" style="font-size:1.3rem; padding:10px 22px;" onclick="exportMonthlyEventsToCalendar()">
-                📲 11월 학교 행사 내 아이패드 달력에 넣기
-            </button>
-            <button class="btn-think-more" style="margin-top:0;" onclick="toggleAdvanced(this)">🤔 더 생각하기</button>
-        </div>
-
+        <button class="btn-think-more" onclick="toggleAdvanced(this)">🤔 더 생각하기</button>
         <div class="advanced-task">
             <div class="adv-header">
                 <div class="adv-badge">⭐ 심화 과제</div>
@@ -488,7 +362,7 @@
                 <p class="adv-text">달력을 터치한 뒤 단어 카드를 누르면 알맞은 칸에 쏙 들어가요!</p>
                 <div class="sentence-display" id="sentence1">
                     <div class="word-slot" data-hint="오늘은" data-expect="오늘은"></div>
-                    <div class="word-slot" data-hint="11월" data-expect="11월"></div>
+                    <div class="word-slot" data-hint="12월" data-expect="12월"></div>
                     <div class="word-slot" data-hint="O일" data-role="day"></div>
                     <div class="word-slot" data-hint="O요일" data-role="weekday"></div>
                     <div class="word-slot" data-hint="입니다." data-expect="입니다."></div>
@@ -498,7 +372,7 @@
                 </div>
                 <div class="word-pool" id="pool1">
                     <div class="word-chip" onclick="tapWord(this, 1)">오늘은</div>
-                    <div class="word-chip" onclick="tapWord(this, 1)">11월</div>
+                    <div class="word-chip" onclick="tapWord(this, 1)">12월</div>
                     <div class="word-chip" onclick="tapWord(this, 1)">입니다.</div>
                     <div class="word-chip" onclick="tapWord(this, 1)">하는 날</div>
                     <div class="word-chip" onclick="tapWord(this, 1)">입니다.</div>
@@ -613,10 +487,10 @@
                 </div>
             </div>
             <div class="pool-group">
-                <div class="pool-label" style="color: #d32f2f;">✨ 특별 수업:</div>
+                <div class="pool-label" style="color: #d32f2f;">✨ 12월 특별 수업:</div>
                 <div class="item-list">
-                    <div class="drag-item special" onclick="autoFill(this, 'sub')">🎭 예술(연극) 수업</div>
-                    <div class="drag-item special" onclick="autoFill(this, 'sub')">🩺 결핵검진</div>
+                    <div class="drag-item special" onclick="autoFill(this, 'sub')">🎅 산타데이</div>
+                    <div class="drag-item special" onclick="autoFill(this, 'sub')">🍳 요리수업</div>
                 </div>
             </div>
         </div>
@@ -654,33 +528,50 @@
         </div>
     </section>
 
-    <!-- Step 4: 급식 활동 (그림 선택형 + 글자 잠금 학생용 필수 입력창 및 획수 검증) -->
+    <!-- Step 4: 급식 활동 -->
     <section class="step-section" id="step4">
         <h2>😋 우리가 만드는 오늘의 급식</h2>
         
-        <div id="mealSetupView" style="background-color: #e0e0e0; padding: 20px; border-radius: 15px; width: 100%; max-width: 880px; box-sizing: border-box; margin-bottom: 15px;">
-            <p id="mealSetupGuide" style="text-align:center; color:#e65100; margin-top:0; margin-bottom: 12px; font-size:1.3rem; font-weight:bold;">
-                💡 전자칠판과 똑같은 반찬 그림을 찾아 눌러주세요.
-            </p>
-            <div class="lock-warning-banner" id="lockSetupWarning">
-                🔒 잠금 안내: 모든 반찬 그림을 고르고, 아래 빨간 네모 칸에 <u>급식 메뉴 글자</u>를 직접 써야 시작할 수 있어요!
-            </div>
+        <div id="mealSetupView" style="background-color: #e0e0e0; padding: 20px; border-radius: 15px; width: 100%; max-width: 850px; box-sizing: border-box; margin-bottom: 15px;">
+            <p style="text-align:center; color:#e65100; margin-top:0; margin-bottom: 15px; font-size:1.3rem; font-weight:bold;">💡 전자칠판과 똑같은 반찬 그림을 찾아 눌러주세요.</p>
             
             <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center;">
-                <script>
-                    const mealSlotTitles = ['밥 칸', '국 칸', '반찬 1', '반찬 2', '반찬 3', '메인 반찬'];
-                    const mealDefaultLabels = ['밥', '국', '반찬', '반찬', '반찬', '메인반찬'];
-                    for (let i = 0; i < 6; i++) {
-                        document.write(`
-                        <div style="display:flex; flex-direction:column; align-items:center; gap:8px; background:white; padding:14px; border-radius:15px; box-shadow:0 4px 6px rgba(0,0,0,0.05);">
-                            <span style="font-weight:bold; color:#555;">${mealSlotTitles[i]}</span> 
-                            <button class="btn-select-icon" id="btn_m${i}_icon" onclick="openCategoryModal(${i})">❓</button>
-                            <input type="hidden" id="m${i}_emoji_val" value="❓">
-                            <input type="hidden" id="m${i}_label_val" value="${mealDefaultLabels[i]}">
-                            <input type="text" class="meal-text-lock-input" id="m${i}_custom_text" placeholder="메뉴 글자 쓰기" oninput="onLockedMealTextInput(${i}, this)">
-                        </div>`);
-                    }
-                </script>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:8px; background:white; padding:15px; border-radius:15px; box-shadow:0 4px 6px rgba(0,0,0,0.05);">
+                    <span style="font-weight:bold; color:#555;">밥 칸</span> 
+                    <button class="btn-select-icon" id="btn_m0_icon" onclick="openCategoryModal(0)">❓</button>
+                    <input type="hidden" id="m0_emoji_val" value="❓">
+                    <input type="hidden" id="m0_label_val" value="밥">
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:8px; background:white; padding:15px; border-radius:15px; box-shadow:0 4px 6px rgba(0,0,0,0.05);">
+                    <span style="font-weight:bold; color:#555;">국 칸</span> 
+                    <button class="btn-select-icon" id="btn_m1_icon" onclick="openCategoryModal(1)">❓</button>
+                    <input type="hidden" id="m1_emoji_val" value="❓">
+                    <input type="hidden" id="m1_label_val" value="국">
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:8px; background:white; padding:15px; border-radius:15px; box-shadow:0 4px 6px rgba(0,0,0,0.05);">
+                    <span style="font-weight:bold; color:#555;">반찬 1</span> 
+                    <button class="btn-select-icon" id="btn_m2_icon" onclick="openCategoryModal(2)">❓</button>
+                    <input type="hidden" id="m2_emoji_val" value="❓">
+                    <input type="hidden" id="m2_label_val" value="반찬">
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:8px; background:white; padding:15px; border-radius:15px; box-shadow:0 4px 6px rgba(0,0,0,0.05);">
+                    <span style="font-weight:bold; color:#555;">반찬 2</span> 
+                    <button class="btn-select-icon" id="btn_m3_icon" onclick="openCategoryModal(3)">❓</button>
+                    <input type="hidden" id="m3_emoji_val" value="❓">
+                    <input type="hidden" id="m3_label_val" value="반찬">
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:8px; background:white; padding:15px; border-radius:15px; box-shadow:0 4px 6px rgba(0,0,0,0.05);">
+                    <span style="font-weight:bold; color:#555;">반찬 3</span> 
+                    <button class="btn-select-icon" id="btn_m4_icon" onclick="openCategoryModal(4)">❓</button>
+                    <input type="hidden" id="m4_emoji_val" value="❓">
+                    <input type="hidden" id="m4_label_val" value="반찬">
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:8px; background:white; padding:15px; border-radius:15px; box-shadow:0 4px 6px rgba(0,0,0,0.05);">
+                    <span style="font-weight:bold; color:#555;">메인 반찬</span> 
+                    <button class="btn-select-icon" id="btn_m5_icon" onclick="openCategoryModal(5)">❓</button>
+                    <input type="hidden" id="m5_emoji_val" value="❓">
+                    <input type="hidden" id="m5_label_val" value="메인반찬">
+                </div>
             </div>
             
             <button class="btn" style="background-color: #3f51b5; font-size: 1.7rem; padding: 15px; width: 100%; margin-top: 20px; border-radius:15px;" onclick="startMealActivity()">🚀 반찬판 만들기 시작</button>
@@ -690,12 +581,8 @@
             <div id="mealTabs" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 12px;"></div> 
             
             <div id="mealWorkspace" style="background-color: white; padding: 15px; border-radius: 15px; border: 2px solid #ccc; width: 100%; box-sizing: border-box;">
-                <div class="lock-warning-banner" id="lockCanvasWarning">
-                    🔒 글자를 끝까지 정성껏 따라 써야 다음 반찬으로 넘어갈 수 있어요! (조금 더 써보세요 ✍️)
-                </div>
-
                 <div class="toolbar">
-                    <button class="mode-btn active" id="btnModeTrace" onclick="setMealMode('trace')">✍️ 따라쓰기</button>
+                    <button class="mode-btn active" id="btnModeTrace" onclick="setMealMode('trace')">✍️ 따라그리기</button>
                     <button class="mode-btn" id="btnModeScratch" onclick="setMealMode('scratch')">🖐️ 문지르기</button>
                     <button class="mode-btn" id="btnModeStamp" onclick="setMealMode('stamp')">💮 콕! 찍기</button>
                     <div id="brushTools" style="display:flex; gap:5px; margin-left:10px; border-left:2px solid #ccc; padding-left:10px;">
@@ -737,95 +624,58 @@
             <button class="btn" style="background-color: #555; padding: 10px 25px; margin-top: 15px; font-size: 1.2rem;" onclick="resetMealActivity()">🔄 급식 메뉴 다시 고르기</button>
         </div>
 
-        <div class="nav-footer">
-            <button class="btn btn-prev" onclick="move(3)">⬅️ 이전</button>
-            <button class="btn btn-next" onclick="tryMoveAfterMeal()">☑️ 오늘의 체크리스트로 ➡️</button>
-        </div>
-    </section>
-
-    <!-- Step 5: [5가지 하루 기록 체크리스트] 날짜, 날씨, 좋아하는 수업, 좋아하는 반찬, 맛있게 먹었는지 -->
-    <section class="step-section" id="step5">
-        <h2>☑️ 나의 하루 기록 체크리스트</h2>
-        <p style="font-size:1.2rem; color:#e65100; font-weight:bold; margin:0 0 8px 0;">
-            💡 그림 카드를 누르면 ☑️ 체크가 되고 아래에 따라 쓸 글자가 나타나요!
-        </p>
-
-        <div class="checklist-board">
-            <!-- 1. 오늘 날짜 체크 -->
-            <div class="check-row-card" id="chkRow_date">
-                <div class="check-box-btn" id="chkIcon_date" onclick="toggleChecklistRow('date')">⬜</div>
-                <div class="check-row-title">1. 오늘 날짜</div>
-                <div class="check-options-wrap" id="chkOptions_date"></div>
-                <input type="text" class="self-write-input" id="selfInput_date" placeholder="직접 쓰기" oninput="onSelfWrite('date', this.value)">
+        <button class="btn-think-more" onclick="toggleAdvanced(this)" style="margin-top:15px;">🤔 더 생각하기 (내 입맛 알아보기)</button>
+        <div class="advanced-task">
+            <div class="adv-header">
+                <div class="adv-badge">⭐ 심화 과제: 호불호 표현하기</div>
+                <button class="btn-hint" onclick="showHint(4)">💡 힌트 보기</button>
+                <button class="btn-hint" style="background:#e8f5e9; border-color:#4caf50; color:#2e7d32;" onclick="speakSentence(4)">🔊 문장 읽기</button>
             </div>
+            <div class="adv-content">
+                <p class="adv-text">반찬 그림을 터치하면 바구니로 쏙 이동하고 아래 퍼즐 조각도 생겨요!</p>
 
-            <!-- 2. 오늘 날씨 체크 -->
-            <div class="check-row-card" id="chkRow_weather">
-                <div class="check-box-btn" id="chkIcon_weather" onclick="toggleChecklistRow('weather')">⬜</div>
-                <div class="check-row-title">2. 오늘 날씨</div>
-                <div class="check-options-wrap" id="chkOptions_weather"></div>
-                <input type="text" class="self-write-input" id="selfInput_weather" placeholder="직접 쓰기" oninput="onSelfWrite('weather', this.value)">
-            </div>
+                <div style="display: flex; gap: 15px; width: 100%; margin-bottom: 5px;">
+                    <div style="flex: 1; border: 3px dashed #4caf50; border-radius: 15px; padding: 15px; background: #e8f5e9; text-align: center; cursor:pointer;" onclick="tapDropMealBasket(this, 'like')">
+                        <div style="font-size: 1.35rem; font-weight: bold; color: #2e7d32; margin-bottom: 10px;">😍 좋아하는 반찬</div>
+                        <div id="basket-like" style="min-height: 75px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-content: flex-start;"></div>
+                    </div>
+                    <div style="flex: 1; border: 3px dashed #ff9800; border-radius: 15px; padding: 15px; background: #fff3e0; text-align: center; cursor:pointer;" onclick="tapDropMealBasket(this, 'dislike')">
+                        <div style="font-size: 1.35rem; font-weight: bold; color: #e65100; margin-bottom: 10px;">🤔 조금만 먹을 반찬</div>
+                        <div id="basket-dislike" style="min-height: 75px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-content: flex-start;"></div>
+                    </div>
+                </div>
 
-            <!-- 3. 좋아하는 수업 체크 -->
-            <div class="check-row-card" id="chkRow_subj">
-                <div class="check-box-btn" id="chkIcon_subj" onclick="toggleChecklistRow('subj')">⬜</div>
-                <div class="check-row-title">3. 좋아하는 수업</div>
-                <div class="check-options-wrap" id="chkOptions_subj"></div>
-                <input type="text" class="self-write-input" id="selfInput_subj" placeholder="직접 쓰기" oninput="onSelfWrite('subj', this.value)">
-            </div>
+                <div id="meal-drag-pool" style="display: flex; flex-wrap: wrap; gap: 10px; padding: 15px; background: #fff; border-radius: 15px; border: 2px solid #ccc; min-height: 60px; justify-content: center; align-items: center;">
+                    <span id="meal-pool-placeholder" style="color:#999; font-weight:bold;">메뉴를 완성하면 그림 조각이 생겨요!</span>
+                </div>
 
-            <!-- 4. 좋아하는 반찬 체크 -->
-            <div class="check-row-card" id="chkRow_food">
-                <div class="check-box-btn" id="chkIcon_food" onclick="toggleChecklistRow('food')">⬜</div>
-                <div class="check-row-title">4. 좋아하는 반찬</div>
-                <div class="check-options-wrap" id="chkOptions_food"></div>
-                <input type="text" class="self-write-input" id="selfInput_food" placeholder="직접 쓰기" oninput="onSelfWrite('food', this.value)">
-            </div>
-
-            <!-- 5. 맛있게 먹었는지(배부름) 체크 -->
-            <div class="check-row-card" id="chkRow_eaten">
-                <div class="check-box-btn" id="chkIcon_eaten" onclick="toggleChecklistRow('eaten')">⬜</div>
-                <div class="check-row-title">5. 맛있게 먹었나요?</div>
-                <div class="check-options-wrap" id="chkOptions_eaten"></div>
-            </div>
-        </div>
-
-        <!-- 고른 단어 손가락으로 따라 쓰기 (1줄 캔버스) -->
-        <div style="width:100%; max-width:920px; display:flex; flex-direction:column; gap:5px; margin-top:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:1.25rem; font-weight:900; color:#00695c;">✍️ 내가 체크한 단어를 손가락으로 따라 써봐요!</span>
-                <div style="display:flex; gap:8px;">
-                    <button class="btn-hint" style="background:#4caf50; color:white; border:none;" onclick="speakChecklistSummary()">🔊 체크리스트 전체 듣기</button>
-                    <button class="btn-hint" style="background:#ef5350; color:white; border:none;" onclick="clearMemoTraceCanvas()">지우기 🔄</button>
+                <div class="sentence-display" id="sentence4">
+                    <div class="word-slot" data-hint="오늘" data-expect="오늘"></div>
+                    <div class="word-slot" data-hint="내가" data-expect="내가"></div>
+                    <div class="word-slot" data-hint="가장" data-expect="가장"></div>
+                    <div class="word-slot" data-hint="좋아하는" data-expect="좋아하는"></div>
+                    <div class="word-slot" data-hint="반찬은" data-expect="반찬은"></div>
+                    <div class="word-slot" data-hint="[그림]" data-role="food"></div>
+                    <div class="word-slot" data-hint="입니다." data-expect="입니다."></div>
+                </div>
+                <div class="word-pool" id="pool4">
+                    <div class="word-chip" onclick="tapWord(this, 4)">오늘</div>
+                    <div class="word-chip" onclick="tapWord(this, 4)">내가</div>
+                    <div class="word-chip" onclick="tapWord(this, 4)">가장</div>
+                    <div class="word-chip" onclick="tapWord(this, 4)">좋아하는</div>
+                    <div class="word-chip" onclick="tapWord(this, 4)">반찬은</div>
+                    <div class="word-chip" onclick="tapWord(this, 4)">입니다.</div>
                 </div>
             </div>
-            <div class="memo-trace-wrapper">
-                <canvas id="memoTraceCanvas"></canvas>
-            </div>
-        </div>
-
-        <button class="btn" style="background:#ff9800; width:100%; max-width:920px; font-size:1.45rem; padding:12px; margin-top:8px; border-radius:16px;" onclick="saveDailyRecordToHistory()">
-            ⭐ 참 잘했어요! 오늘의 체크리스트 기록 도장 찍기
-        </button>
-
-        <!-- 내가 꾸준히 모은 기록장 -->
-        <div class="history-log-box">
-            <div style="font-size:1.1rem; font-weight:900; color:#283593; margin-bottom:4px;">
-                📚 내가 꾸준히 모은 기록장 (누르면 소리로 읽어줘요!)
-            </div>
-            <div class="history-list" id="historyLogList">
-                <div style="color:#666; font-weight:bold;">위에 있는 [기록 도장 찍기] 버튼을 누르면 내 기록이 모여요!</div>
-            </div>
         </div>
 
         <div class="nav-footer">
-            <button class="btn btn-prev" onclick="move(4)">⬅️ 이전 (급식판)</button>
-            <button class="btn btn-next" onclick="move(6)">다음 활동으로 (나의 기분) ➡️</button>
+            <button class="btn btn-prev" onclick="move(3)">⬅️ 이전</button>
+            <button class="btn btn-next" onclick="move(6)">다음 활동으로 ➡️</button>
         </div>
     </section>
 
-    <!-- Step 6: 나의 감정 알아보기 -->
+    <!-- Step 6: 나의 감정 알아보기 (개인 전용 + 학생 실제 사진 헤더 적용) -->
     <section class="step-section" id="step6">
         <h2>🌡️ 나의 감정 알아보기</h2>
         <p style="font-size:1.25rem; color:#e65100; font-weight:bold; margin:0;" id="emotionSubtitle">
@@ -913,38 +763,33 @@
         </div>
 
         <div class="nav-footer">
-            <button class="btn btn-prev" onclick="move(5)">⬅️ 이전 (체크리스트)</button>
+            <button class="btn btn-prev" onclick="move(4)">⬅️ 이전</button>
             <button class="btn btn-next" onclick="move(7)">오늘의 정보 한눈에 보기 ➡️</button>
         </div>
     </section>
 
-    <!-- Step 7: 오늘의 알림판 (개인 대시보드 + 내 아이패드 달력에 넣기 버튼) -->
+    <!-- Step 7: 오늘의 알림판 (개인 대시보드) -->
     <section class="step-section" id="step7">
         <h2>🌟 오늘의 알림판 🌟</h2>
-        <div style="display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; margin-bottom: 10px;">
-            <h3 id="finalGreeting" style="font-size:1.5rem; color:#e65100; margin:0;"></h3>
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom: 12px;">
+            <h3 id="finalGreeting" style="font-size:1.6rem; color:#e65100; margin:0;"></h3>
             <button class="btn-hint" style="background:#e8f5e9; border-color:#4caf50; color:#2e7d32;" onclick="speakFinalSummary()">🔊 내 알림판 읽기</button>
-            <button class="btn-ical" style="font-size:1.25rem; padding:8px 20px;" onclick="exportTodayRecordToCalendar()">
-                📲 내 아이패드 달력에 오늘 기록 넣기
-            </button>
         </div>
         
         <div class="summary-grid">
-            <!-- 첫째 줄: 오늘의 기분 / 오늘 날짜 / 오늘 날씨 -->
             <div class="summary-card" id="card-emotion">
                 <h3>🌡️ 오늘의 기분</h3>
                 <div id="res-emotion" style="width:100%; flex:1; display:flex; justify-content:center; align-items:center;"></div>
             </div>
             <div class="summary-card" id="card-date">
                 <h3>📅 오늘 날짜</h3>
-                <div id="res-date" style="font-size:1.45rem; font-weight:bold; color:#00796b; text-align:center;"></div>
+                <div id="res-date" style="font-size:1.5rem; font-weight:bold; color:#00796b; text-align:center;"></div>
             </div>
             <div class="summary-card" id="card-weather">
                 <h3>☀️ 오늘 날씨</h3>
-                <div id="res-weather" style="font-size:1.55rem; font-weight:bold; color:#e65100; text-align:center;"></div>
+                <div id="res-weather" style="font-size:1.6rem; font-weight:bold; color:#e65100; text-align:center;"></div>
             </div>
 
-            <!-- 둘째 줄: 오늘의 수업 / 오늘의 급식 / 나의 하루 체크리스트 -->
             <div class="summary-card" id="card-timetable">
                 <h3>📊 오늘의 수업</h3>
                 <div id="res-timetable" style="width:100%;"></div>
@@ -952,10 +797,6 @@
             <div class="summary-card" id="card-meal">
                 <h3>😋 오늘의 급식</h3>
                 <div id="res-meal" style="width:100%; display:flex; justify-content:center; align-items:flex-start;"></div>
-            </div>
-            <div class="summary-card" id="card-memo">
-                <h3 style="color:#1b5e20; border-bottom-color:#c8e6c9;">☑️ 나의 하루 체크리스트</h3>
-                <div id="res-memo" style="width:100%; display:flex; flex-direction:column; gap:6px; align-items:flex-start; justify-content:center; flex:1; font-size:1.1rem; font-weight:bold; color:#333;"></div>
             </div>
         </div>
 
@@ -967,46 +808,13 @@
 </div>
 
 <script>
-    const STORAGE_KEY = 'haru_hanjang_nov_personal_v5';
-    const HISTORY_KEY = 'haru_hanjang_nov_history_v5';
-    const LOCK_CONFIG_KEY = 'haru_hanjang_locked_students_v1';
-    let isRestoring = false;
+    const STORAGE_KEY = 'haru_hanjang_dec_personal_v1';
+    let isRestoring = false; // 복구 중 중복 저장 및 불필요한 음성 출력 방지 플래그
 
     const STUDENT_FALLBACK_EMOJI = {
         '김민주': '👧🏻', '김현우': '👦🏻', '송민서': '👧🏼',
         '엽건영': '👦🏽', '이 환': '👦🏼', '임시은': '👧🏽'
     };
-
-    const NOVEMBER_SCHOOL_EVENTS = {
-        4: '🥋 태권도 수업 시작일',
-        19: '🏠 재량휴업일',
-        23: '🎭 예술(연극) 수업',
-        25: '🩺 결핵검진 (1일차)',
-        26: '🩺 결핵검진 (2일차)'
-    };
-
-    const DEFAULT_SUBJECT_OPTIONS = [
-        { emoji: '🎨', label: '미술' },
-        { emoji: '🏃‍♂️', label: '체육' },
-        { emoji: '🎹', label: '음악' },
-        { emoji: '📖', label: '국어' },
-        { emoji: '🧹', label: '자립생활' }
-    ];
-
-    const DEFAULT_FOOD_OPTIONS = [
-        { emoji: '🍚', label: '밥' },
-        { emoji: '🍲', label: '국' },
-        { emoji: '🍖', label: '고기반찬' },
-        { emoji: '🥬', label: '나물반찬' },
-        { emoji: '🌶️', label: '김치' },
-        { emoji: '🍎', label: '과일' }
-    ];
-
-    const EATEN_OPTIONS = [
-        { emoji: '😋', label: '맛있게 다 먹었어요 (배불러요)' },
-        { emoji: '🙂', label: '알맞게 먹었어요 (딱 좋아요)' },
-        { emoji: '🍽️', label: '조금 먹었어요' }
-    ];
 
     function handleImgError(imgEl, fallbackEmoji) {
         imgEl.onerror = null;
@@ -1015,7 +823,7 @@
     }
 
     function speakText(text) {
-        if (isRestoring) return;
+        if (isRestoring) return; // 새로고침 복구 시에는 음성 생략
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(text);
@@ -1053,7 +861,6 @@
     };
 
     let activeStudent = "";
-    let lockedStudents = []; // 급식 글자 쓰기 잠금이 걸린 학생 명단
     let selectedDayNum = null;
     let selectedWeatherName = "";
     const studentNames = ['김민주', '김현우', '송민서', '엽건영', '이 환', '임시은'];
@@ -1069,18 +876,6 @@
     let mealBrushSize = 15;
     let isMealDrawing = false;
     let currentTargetMenuIndex = 0;
-    let currentMealStrokeDistance = 0; // 잠금 학생이 실제로 캔버스에 글씨를 썼는지 확인하는 획 길이
-
-    let checklistState = {
-        date: { checked: false, emoji: '📅', label: '' },
-        weather: { checked: false, emoji: '☀️', label: '' },
-        subj: { checked: false, emoji: '🎨', label: '' },
-        food: { checked: false, emoji: '🍖', label: '' },
-        eaten: { checked: false, emoji: '😋', label: '' }
-    };
-    let currentTraceWord = "";
-    let isMemoTracing = false;
-    let memoTraceDataUrl = null;
 
     const EMO_STATES = [
         { val: 95, face: "😍", text: "신나요!", color: "#ff9800" },
@@ -1092,216 +887,8 @@
     let studentEmoIndex = { 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 2 };
 
     /* =========================================================
-       🔒 교사용: 급식 글자 쓰기 잠금 설정 시스템
+       💾 실시간 자동 저장 및 새로고침(F5) 복구 시스템
        ========================================================= */
-    function loadLockedStudents() {
-        try {
-            const raw = localStorage.getItem(LOCK_CONFIG_KEY);
-            if (raw) lockedStudents = JSON.parse(raw);
-        } catch (e) {}
-        refreshStudentLockBadges();
-    }
-
-    function saveLockedStudents() {
-        localStorage.setItem(LOCK_CONFIG_KEY, JSON.stringify(lockedStudents));
-        refreshStudentLockBadges();
-        applyMealLockUI();
-    }
-
-    function isCurrentStudentLocked() {
-        return activeStudent && lockedStudents.includes(activeStudent);
-    }
-
-    function refreshStudentLockBadges() {
-        document.querySelectorAll('.name-card').forEach(card => {
-            const name = card.getAttribute('data-name');
-            card.classList.toggle('locked-student', lockedStudents.includes(name));
-        });
-    }
-
-    function openTeacherLockModal() {
-        const listDiv = document.getElementById('lockStudentList');
-        listDiv.innerHTML = '';
-        studentNames.forEach(name => {
-            const isLocked = lockedStudents.includes(name);
-            const btn = document.createElement('button');
-            btn.className = 'btn';
-            btn.style.background = isLocked ? '#d32f2f' : '#90a4ae';
-            btn.style.fontSize = '1.3rem';
-            btn.innerHTML = `${isLocked ? '🔒 잠금 켜짐:' : '🔓 일반:'} ${name}`;
-            btn.onclick = () => {
-                if (lockedStudents.includes(name)) {
-                    lockedStudents = lockedStudents.filter(n => n !== name);
-                } else {
-                    lockedStudents.push(name);
-                }
-                saveLockedStudents();
-                openTeacherLockModal();
-            };
-            listDiv.appendChild(btn);
-        });
-        document.getElementById('teacherLockModal').style.display = 'flex';
-    }
-
-    function closeTeacherLockModal() {
-        document.getElementById('teacherLockModal').style.display = 'none';
-    }
-
-    function applyMealLockUI() {
-        const locked = isCurrentStudentLocked();
-        const guideEl = document.getElementById('mealSetupGuide');
-        const inputs = document.querySelectorAll('.meal-text-lock-input');
-        const btnScratch = document.getElementById('btnModeScratch');
-        const btnStamp = document.getElementById('btnModeStamp');
-
-        if (locked) {
-            if (guideEl) {
-                guideEl.innerHTML = `✍️ <span style="color:#d32f2f;">${activeStudent} 학생(글자 쓰기 필수):</span> 반찬 그림을 고르고 <u>아래 칸에 급식 메뉴 글자</u>를 직접 적어주세요!`;
-            }
-            inputs.forEach(inp => inp.style.display = 'block');
-            if (btnScratch) {
-                btnScratch.classList.add('locked-disabled');
-                btnScratch.innerHTML = '🔒 문지르기 잠김';
-            }
-            if (btnStamp) {
-                btnStamp.classList.add('locked-disabled');
-                btnStamp.innerHTML = '🔒 콕! 찍기 잠김';
-            }
-            currentMealMode = 'trace';
-        } else {
-            if (guideEl) {
-                guideEl.innerHTML = `💡 전자칠판과 똑같은 반찬 그림을 찾아 눌러주세요.`;
-            }
-            inputs.forEach(inp => inp.style.display = 'none');
-            if (btnScratch) {
-                btnScratch.classList.remove('locked-disabled');
-                btnScratch.innerHTML = '🖐️ 문지르기';
-            }
-            if (btnStamp) {
-                btnStamp.classList.remove('locked-disabled');
-                btnStamp.innerHTML = '💮 콕! 찍기';
-            }
-        }
-    }
-
-    function onLockedMealTextInput(idx, inputEl) {
-        const val = inputEl.value.trim();
-        inputEl.classList.toggle('filled-ok', val.length > 0);
-        if (val.length > 0) {
-            document.getElementById(`m${idx}_label_val`).value = val;
-        }
-        document.getElementById('lockSetupWarning').style.display = 'none';
-        saveAppState();
-    }
-
-    /* =========================================================
-       📲 아이패드 기본 캘린더(.ics) 일정 자동 넣기 기능
-       ========================================================= */
-    function formatIcsDate(year, month, day) {
-        const mm = String(month).padStart(2, '0');
-        const dd = String(day).padStart(2, '0');
-        return `${year}${mm}${dd}`;
-    }
-
-function triggerIcsDownload(icsContent, filename) {
-        const dataUri = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(icsContent);
-        window.location.href = dataUri;
-    }
-
-    // 1. 11월 학교 행사 전체를 아이패드 달력에 한 번에 등록
-    function exportMonthlyEventsToCalendar() {
-        const year = 2026;
-        const month = 11;
-        let eventsBlocks = '';
-
-        Object.keys(NOVEMBER_SCHOOL_EVENTS).forEach(dayKey => {
-            const dNum = parseInt(dayKey, 10);
-            const title = NOVEMBER_SCHOOL_EVENTS[dayKey];
-            const startStr = formatIcsDate(year, month, dNum);
-            const endStr = formatIcsDate(year, month, dNum + 1);
-            eventsBlocks += [
-                'BEGIN:VEVENT',
-                `UID:haru-nov2026-event-${dNum}@school.local`,
-                `DTSTAMP:${startStr}T000000Z`,
-                `DTSTART;VALUE=DATE:${startStr}`,
-                `DTEND;VALUE=DATE:${endStr}`,
-                `SUMMARY:${title}`,
-                `DESCRIPTION:중1-2반 11월 학교 주요 행사 일정입니다.`,
-                'END:VEVENT'
-            ].join('\r\n') + '\r\n';
-        });
-
-        const ics = [
-            'BEGIN:VCALENDAR',
-            'VERSION:2.0',
-            'PRODID:-//HaruHanjang//NovemberCalendar//KO',
-            'CALSCALE:GREGORIAN',
-            eventsBlocks.trim(),
-            'END:VCALENDAR'
-        ].join('\r\n');
-
-        speakText('아이패드 달력 앱에 11월 학교 행사를 추가합니다. 화면에 뜨는 추가 버튼을 눌러주세요!');
-        triggerIcsDownload(ics, '11월_학교행사_일정.ics');
-    }
-
-    // 2. 학생이 오늘 완성한 하루한장 기록을 아이패드 달력에 등록
-    function exportTodayRecordToCalendar() {
-        const year = 2026;
-        const month = 11;
-        const dayNum = selectedDayNum || new Date().getDate();
-        const startStr = formatIcsDate(year, month, dayNum);
-        const endStr = formatIcsDate(year, month, Math.min(30, dayNum + 1));
-
-        const student = activeStudent || '나';
-        const weather = checklistState.weather.label || selectedWeatherName || '맑음';
-        const wIcon = WEATHER_ICON_MAP[weather] || '☀️';
-
-        const subjs = [];
-        document.querySelectorAll('#step3 .drop-zone[data-type="sub"]').forEach(z => {
-            if (z.innerText.trim()) subjs.push(z.innerText.trim());
-        });
-        const favSubj = checklistState.subj.label || (subjs.length > 0 ? subjs[0] : '학교 수업');
-
-        const mealNames = mealMenus.length > 0 ? mealMenus.map(m => `${m.emoji}${m.label}`).join(', ') : (checklistState.food.label || '급식');
-        const eatenStatus = checklistState.eaten.label || '맛있게 먹었어요';
-
-        let idx = Math.max(1, studentNames.indexOf(student) + 1);
-        let emoFace = document.getElementById(`f${idx}`) ? document.getElementById(`f${idx}`).innerText : '😊';
-        let emoText = document.getElementById(`t${idx}`) ? document.getElementById(`t${idx}`).innerText : '좋아요';
-
-        const schoolEvent = NOVEMBER_SCHOOL_EVENTS[dayNum] ? ` (${NOVEMBER_SCHOOL_EVENTS[dayNum]})` : '';
-        const summaryTitle = `🌟 ${student}의 하루기록 [${wIcon}${weather} / 💖${favSubj}]${schoolEvent}`;
-        const descLines = [
-            `👤 학생: ${student}`,
-            `☀️ 오늘 날씨: ${wIcon} ${weather}`,
-            `📊 오늘 시간표: ${subjs.length > 0 ? subjs.join(', ') : '수업 참여'}`,
-            `💖 좋아하는 수업: ${favSubj}`,
-            `😋 오늘의 급식: ${mealNames}`,
-            `🍽️ 식사 기록: ${eatenStatus}`,
-            `🌡️ 오늘의 기분: ${emoFace} ${emoText}`
-        ].join('\\n');
-
-        const ics = [
-            'BEGIN:VCALENDAR',
-            'VERSION:2.0',
-            'PRODID:-//HaruHanjang//PersonalRecord//KO',
-            'CALSCALE:GREGORIAN',
-            'BEGIN:VEVENT',
-            `UID:haru-personal-202611${String(dayNum).padStart(2, '0')}-${encodeURIComponent(student)}@school.local`,
-            `DTSTAMP:${startStr}T000000Z`,
-            `DTSTART;VALUE=DATE:${startStr}`,
-            `DTEND;VALUE=DATE:${endStr}`,
-            `SUMMARY:${summaryTitle}`,
-            `DESCRIPTION:${descLines}`,
-            'END:VEVENT',
-            'END:VCALENDAR'
-        ].join('\r\n');
-
-        fireConfetti(35);
-        speakText(`${student} 학생의 오늘 하루 기록을 아이패드 달력에 넣습니다. 달력 창이 열리면 추가 버튼을 눌러주세요!`);
-        triggerIcsDownload(ics, `11월${dayNum}일_${student}_하루기록.ics`);
-    }
-
     function getTodayDateString() {
         const d = new Date();
         return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -1322,8 +909,7 @@ function triggerIcsDownload(icsContent, filename) {
             for (let i = 0; i < 6; i++) {
                 mealSetup.push({
                     emoji: document.getElementById(`m${i}_emoji_val`).value,
-                    label: document.getElementById(`m${i}_label_val`).value,
-                    customText: document.getElementById(`m${i}_custom_text`).value
+                    label: document.getElementById(`m${i}_label_val`).value
                 });
             }
 
@@ -1331,13 +917,24 @@ function triggerIcsDownload(icsContent, filename) {
             if (!document.getElementById('mealFinalView').classList.contains('hidden')) mealViewState = 'final';
             else if (!document.getElementById('mealActivityView').classList.contains('hidden')) mealViewState = 'activity';
 
+            const mealBaskets = { pool: [], like: [], dislike: [] };
+            document.querySelectorAll('#meal-drag-pool > div').forEach(el => {
+                mealBaskets.pool.push({ emoji: el.getAttribute('data-text'), label: el.getAttribute('data-label') });
+            });
+            document.querySelectorAll('#basket-like > div').forEach(el => {
+                mealBaskets.like.push({ emoji: el.getAttribute('data-text'), label: el.getAttribute('data-label') });
+            });
+            document.querySelectorAll('#basket-dislike > div').forEach(el => {
+                mealBaskets.dislike.push({ emoji: el.getAttribute('data-text'), label: el.getAttribute('data-label') });
+            });
+
             const emoValues = {};
             for (let i = 1; i <= 6; i++) {
                 emoValues[i] = document.getElementById(`r${i}`).value;
             }
 
             const filledPuzzles = {};
-            [1, 2, 3, 6].forEach(stepId => {
+            [1, 2, 3, 4, 6].forEach(stepId => {
                 const slots = Array.from(document.querySelectorAll(`#sentence${stepId} .word-slot`));
                 filledPuzzles[stepId] = slots.map(s => s.children.length > 0 ? s.children[0].innerText.trim() : null);
             });
@@ -1354,12 +951,10 @@ function triggerIcsDownload(icsContent, filename) {
                 mealStatus,
                 currentMealIndex,
                 mealViewState,
+                mealBaskets,
                 studentEmoIndex,
                 emoValues,
-                filledPuzzles,
-                checklistState,
-                currentTraceWord,
-                memoTraceDataUrl
+                filledPuzzles
             };
 
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1414,11 +1009,6 @@ function triggerIcsDownload(icsContent, filename) {
                         document.getElementById(`m${i}_emoji_val`).value = m.emoji;
                         document.getElementById(`m${i}_label_val`).value = m.label || '반찬';
                     }
-                    if (m.customText !== undefined) {
-                        const cInp = document.getElementById(`m${i}_custom_text`);
-                        cInp.value = m.customText;
-                        cInp.classList.toggle('filled-ok', m.customText.trim().length > 0);
-                    }
                 });
             }
 
@@ -1432,7 +1022,7 @@ function triggerIcsDownload(icsContent, filename) {
                 renderMealTabs();
                 renderMealCanvas();
 
-                if (mealStatus.every(s => s === true)) {
+                if ( mealStatus.every(s => s === true) ) {
                     document.getElementById('mealWorkspace').classList.add('hidden');
                     document.getElementById('finalButtonContainer').classList.remove('hidden');
                 }
@@ -1440,11 +1030,26 @@ function triggerIcsDownload(icsContent, filename) {
                 if (state.mealViewState === 'final') {
                     showMealFinalBoard();
                 }
-            }
 
-            if (state.checklistState) checklistState = state.checklistState;
-            if (state.currentTraceWord) currentTraceWord = state.currentTraceWord;
-            if (state.memoTraceDataUrl) memoTraceDataUrl = state.memoTraceDataUrl;
+                if (state.mealBaskets) {
+                    const ph = document.getElementById('meal-pool-placeholder');
+                    const totalItems = (state.mealBaskets.pool.length + state.mealBaskets.like.length + state.mealBaskets.dislike.length);
+                    if (totalItems > 0 && ph) ph.style.display = 'none';
+
+                    const restoreBasketChip = (item, containerId, borderColor) => {
+                        const dragItem = createMealBasketItem(item.emoji, item.label);
+                        dragItem.style.borderColor = borderColor;
+                        document.getElementById(containerId).appendChild(dragItem);
+                        if (containerId === 'basket-like') {
+                            generateOrUpdateWord(4, 'food', item.emoji, item.label);
+                        }
+                    };
+
+                    state.mealBaskets.pool.forEach(item => restoreBasketChip(item, 'meal-drag-pool', '#ff9800'));
+                    state.mealBaskets.like.forEach(item => restoreBasketChip(item, 'basket-like', '#4caf50'));
+                    state.mealBaskets.dislike.forEach(item => restoreBasketChip(item, 'basket-dislike', '#ff9800'));
+                }
+            }
 
             if (state.studentEmoIndex) studentEmoIndex = state.studentEmoIndex;
             if (state.emoValues) {
@@ -1460,7 +1065,7 @@ function triggerIcsDownload(icsContent, filename) {
             }
 
             if (state.filledPuzzles) {
-                [1, 2, 3, 6].forEach(stepId => {
+                [1, 2, 3, 4, 6].forEach(stepId => {
                     const savedSlots = state.filledPuzzles[stepId];
                     if (!Array.isArray(savedSlots)) return;
                     const slots = Array.from(document.querySelectorAll(`#sentence${stepId} .word-slot`));
@@ -1494,19 +1099,16 @@ function triggerIcsDownload(icsContent, filename) {
     }
 
     function resetAllAndClearStorage() {
-        if (confirm("정말 처음부터 다시 시작할까요?\n오늘 작성 중인 화면이 초기화됩니다.")) {
+        if (confirm("정말 처음부터 다시 시작할까요?\n지금까지 한 활동이 모두 초기화됩니다.")) {
             localStorage.removeItem(STORAGE_KEY);
             location.reload();
         }
     }
 
     document.addEventListener("DOMContentLoaded", function() {
-        loadLockedStudents();
-        [1, 2, 3, 6].forEach(i => shufflePool(i));
+        [1, 2, 3, 4, 6].forEach(i => shufflePool(i));
         initMealCanvasEvents();
-        initMemoTraceCanvasEvents();
         loadAppState();
-        renderHistoryLog();
     });
 
     function selectStudent(el, name) {
@@ -1515,10 +1117,7 @@ function triggerIcsDownload(icsContent, filename) {
         
         activeStudent = name;
         document.getElementById('btnStart').style.display = 'block';
-        applyMealLockUI();
-
-        const lockNotice = isCurrentStudentLocked() ? " 오늘은 급식 메뉴 글자를 직접 써보는 날이에요!" : "";
-        speakText(`${name} 학생, 반갑습니다!${lockNotice} 수업을 시작해 볼까요?`);
+        speakText(`${name} 학생, 반갑습니다! 수업을 시작해 볼까요?`);
         
         document.getElementById('emotionSubtitle').innerText = `💡 ${name} 학생, 가운데 기분 얼굴을 콕콕 터치하거나 막대를 움직여 기분을 표현해봐요!`;
         
@@ -1531,7 +1130,6 @@ function triggerIcsDownload(icsContent, filename) {
                 t.classList.remove('highlight');
             }
         });
-        renderHistoryLog();
         saveAppState();
     }
 
@@ -1541,16 +1139,8 @@ function triggerIcsDownload(icsContent, filename) {
         document.getElementById('progressBar').style.width = ((step + 1) / (totalSteps + 1)) * 100 + "%";
         currentStep = step;
         
-        if(step === 4) {
-            applyMealLockUI();
-            if (!document.getElementById('mealActivityView').classList.contains('hidden')) {
-                setTimeout(() => renderMealCanvas(), 50);
-            }
-        }
-        if(step === 5) {
-            buildStep5Checklist();
-            renderHistoryLog();
-            setTimeout(() => redrawMemoTraceCanvas(), 80);
+        if(step === 4 && !document.getElementById('mealActivityView').classList.contains('hidden')) {
+            setTimeout(() => renderMealCanvas(), 50);
         }
         if(step === 7) {
             updateSummaryBoard();
@@ -1559,21 +1149,8 @@ function triggerIcsDownload(icsContent, filename) {
         saveAppState();
     }
 
-    // 잠금 학생이 급식 6가지를 다 쓰지 않고 다음 단계로 넘어가려 할 때 차단
-    function tryMoveAfterMeal() {
-        if (isCurrentStudentLocked() && !mealStatus.every(s => s === true)) {
-            speakText("잠깐! 급식 메뉴 글자를 6칸 모두 직접 써야 다음 활동으로 갈 수 있어요!");
-            alert("🔒 급식 메뉴 6가지를 모두 글자로 쓰고 완성해야 다음으로 넘어갈 수 있어요!");
-            return;
-        }
-        move(5);
-    }
-
     function toggleAdvanced(btn) {
-        const taskDiv = btn.parentElement.nextElementSibling && btn.parentElement.nextElementSibling.classList.contains('advanced-task')
-            ? btn.parentElement.nextElementSibling
-            : btn.nextElementSibling;
-        if (!taskDiv) return;
+        const taskDiv = btn.nextElementSibling;
         if (taskDiv.classList.contains('show')) {
             taskDiv.classList.remove('show');
             btn.innerHTML = "🤔 더 생각하기";
@@ -1687,15 +1264,16 @@ function triggerIcsDownload(icsContent, filename) {
         }
     }
 
+    // 2026년 12월 달력 선택 (12월 1일 화요일 시작 기준)
     function selectDay(el, day) {
         selectedDayNum = day;
         document.querySelectorAll('.day').forEach(d => d.classList.remove('selected'));
         el.classList.add('selected');
         const weekDays = ['일', '월', '화', '수', '목', '금', '토'];
-        const dayOfWeek = weekDays[(day - 1) % 7];
-        document.getElementById('dateText').innerHTML = `오늘은 <span style="color:#d32f2f; text-decoration:underline;">11월 ${day}일 ${dayOfWeek}요일</span> 입니다!`;
+        const dayOfWeek = weekDays[(day + 1) % 7]; 
+        document.getElementById('dateText').innerHTML = `오늘은 <span style="color:#d32f2f; text-decoration:underline;">12월 ${day}일 ${dayOfWeek}요일</span> 입니다!`;
         
-        speakText(`11월 ${day}일 ${dayOfWeek}요일`);
+        speakText(`12월 ${day}일 ${dayOfWeek}요일`);
 
         generateOrUpdateWord(1, 'day', day + '일');
         generateOrUpdateWord(1, 'weekday', dayOfWeek + '요일');
@@ -1772,7 +1350,7 @@ function triggerIcsDownload(icsContent, filename) {
         saveAppState();
     }
 
-    /* === 급식 활동 (잠금 학생용 글자 검증 포함) === */
+    /* === 급식 활동 === */
     function openCategoryModal(index) {
         currentTargetMenuIndex = index;
         document.getElementById('categoryModal').style.display = 'flex';
@@ -1784,40 +1362,23 @@ function triggerIcsDownload(icsContent, filename) {
     function selectMealCategory(emoji, label) {
         document.getElementById('btn_m' + currentTargetMenuIndex + '_icon').innerHTML = emoji;
         document.getElementById('m' + currentTargetMenuIndex + '_emoji_val').value = emoji;
-        const customInput = document.getElementById(`m${currentTargetMenuIndex}_custom_text`);
-        if (!isCurrentStudentLocked() || !customInput.value.trim()) {
-            document.getElementById('m' + currentTargetMenuIndex + '_label_val').value = label;
-        }
+        document.getElementById('m' + currentTargetMenuIndex + '_label_val').value = label;
         speakText(label);
         closeCategoryModal();
-        if (isCurrentStudentLocked() && customInput) {
-            setTimeout(() => customInput.focus(), 100);
-        }
         saveAppState();
     }
 
     function startMealActivity() {
-        const locked = isCurrentStudentLocked();
         for(let i=0; i<6; i++) {
             let val = document.getElementById('m' + i + '_emoji_val').value;
             let lbl = document.getElementById('m' + i + '_label_val').value;
-            let customTxt = document.getElementById('m' + i + '_custom_text').value.trim();
-
             if(val === '❓' || val === '') {
                 speakText("물음표 칸을 눌러 모든 반찬 그림을 골라주세요!");
                 alert("모든 칸에 알맞은 반찬 그림을 선택해주세요!");
                 return;
             }
-            if (locked && customTxt.length === 0) {
-                const warn = document.getElementById('lockSetupWarning');
-                warn.style.display = 'block';
-                speakText("잠깐! 빨간 네모 칸에 급식 메뉴 이름을 글자로 직접 적어야 시작할 수 있어요!");
-                document.getElementById('m' + i + '_custom_text').focus();
-                return;
-            }
-            mealMenus[i] = { emoji: val, label: locked ? customTxt : lbl };
+            mealMenus[i] = { emoji: val, label: lbl };
         }
-        document.getElementById('lockSetupWarning').style.display = 'none';
         document.getElementById('mealSetupView').classList.add('hidden');
         document.getElementById('mealActivityView').classList.remove('hidden');
         renderMealTabs();
@@ -1828,12 +1389,11 @@ function triggerIcsDownload(icsContent, filename) {
     function renderMealTabs() {
         const tabsDiv = document.getElementById('mealTabs');
         tabsDiv.innerHTML = '';
-        const locked = isCurrentStudentLocked();
         for(let i=0; i<6; i++) {
             if (!mealMenus[i]) continue;
             let btn = document.createElement('button');
             btn.className = 'menu-tab-btn' + (mealStatus[i] ? ' done' : '') + (currentMealIndex === i ? ' active' : '');
-            btn.innerHTML = (mealStatus[i] ? '⭐' : '') + mealMenus[i].emoji + (locked ? ` <span>${mealMenus[i].label}</span>` : '');
+            btn.innerHTML = (mealStatus[i] ? '⭐' : '') + mealMenus[i].emoji;
             btn.onclick = () => selectMealMenu(i);
             tabsDiv.appendChild(btn);
         }
@@ -1847,8 +1407,6 @@ function triggerIcsDownload(icsContent, filename) {
 
     function selectMealMenu(index) {
         currentMealIndex = index;
-        currentMealStrokeDistance = 0;
-        document.getElementById('lockCanvasWarning').style.display = 'none';
         renderMealTabs();
         speakCurrentMeal();
         renderMealCanvas();
@@ -1856,10 +1414,6 @@ function triggerIcsDownload(icsContent, filename) {
     }
 
     function setMealMode(mode) {
-        if (isCurrentStudentLocked() && mode !== 'trace') {
-            speakText("글자 쓰기 잠금이 켜져 있어요! 손가락이나 펜으로 글자를 직접 따라 써보세요.");
-            return;
-        }
         currentMealMode = mode;
         document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
         if(mode === 'trace') document.getElementById('btnModeTrace').classList.add('active');
@@ -1887,25 +1441,18 @@ function triggerIcsDownload(icsContent, filename) {
         const h = mealCanvas.offsetHeight;
         if (!mealMenus[currentMealIndex]) return;
 
-        currentMealStrokeDistance = 0;
         const emoji = mealMenus[currentMealIndex].emoji;
-        const label = mealMenus[currentMealIndex].label;
         const scContent = document.getElementById('scratchContent');
         ctx.globalCompositeOperation = 'source-over';
         ctx.clearRect(0, 0, w, h);
 
         if (currentMealMode === 'trace') {
             scContent.style.display = 'none';
-            // 이모지와 메뉴 글자를 함께 크고 연한 회색 워터마크로 표시하여 글자 쓰기 유도
-            ctx.font = "75px Arial";
+            ctx.font = "140px Arial";
+            ctx.fillStyle = "rgba(0, 0, 0, 0.22)"; 
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(emoji, w / 2, h * 0.28);
-
-            let fSize = label.length > 6 ? 60 : 75;
-            ctx.font = `bold ${fSize}px 'Malgun Gothic'`;
-            ctx.fillStyle = "#d6d6d6";
-            ctx.fillText(label, w / 2, h * 0.68);
+            ctx.fillText(emoji, w/2, h/2);
             
             ctx.strokeStyle = "#3f51b5"; 
             ctx.lineWidth = mealBrushSize;
@@ -1937,7 +1484,6 @@ function triggerIcsDownload(icsContent, filename) {
         }
     }
 
-    let lastMealCoord = null;
     function getMealCoords(e) {
         const mealCanvas = document.getElementById('drawingCanvas');
         const rect = mealCanvas.getBoundingClientRect();
@@ -1967,7 +1513,6 @@ function triggerIcsDownload(icsContent, filename) {
         isMealDrawing = true;
         const ctx = document.getElementById('drawingCanvas').getContext('2d');
         const { x, y } = getMealCoords(e);
-        lastMealCoord = { x, y };
         ctx.beginPath();
         ctx.moveTo(x, y);
     }
@@ -1977,18 +1522,13 @@ function triggerIcsDownload(icsContent, filename) {
         e.preventDefault();
         const ctx = document.getElementById('drawingCanvas').getContext('2d');
         const { x, y } = getMealCoords(e);
-        if (lastMealCoord) {
-            const dist = Math.hypot(x - lastMealCoord.x, y - lastMealCoord.y);
-            currentMealStrokeDistance += dist;
-        }
-        lastMealCoord = { x, y };
         ctx.lineTo(x, y);
         ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(x, y);
     }
 
-    function stopMealDrawing() { isMealDrawing = false; lastMealCoord = null; }
+    function stopMealDrawing() { isMealDrawing = false; }
 
     function initMealCanvasEvents() {
         const mealCanvas = document.getElementById('drawingCanvas');
@@ -2003,21 +1543,52 @@ function triggerIcsDownload(icsContent, filename) {
         }
     }
 
+    let selectedTapMealItem = null;
+
+    function createMealBasketItem(emoji, label) {
+        const dragItem = document.createElement('div');
+        dragItem.className = 'pop-animation';
+        dragItem.style.cssText = "font-size: 2.5rem; width: 62px; height: 62px; display:flex; justify-content:center; align-items:center; background: white; border: 3px solid #ff9800; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1);";
+        dragItem.innerText = emoji;
+        dragItem.setAttribute('data-text', emoji);
+        dragItem.setAttribute('data-label', label);
+        
+        dragItem.onclick = function(ev) {
+            ev.stopPropagation();
+            const likeBasket = document.getElementById('basket-like');
+            const dislikeBasket = document.getElementById('basket-dislike');
+
+            if (this.parentElement.id === 'meal-drag-pool' || this.parentElement.id === 'basket-dislike') {
+                likeBasket.appendChild(this);
+                this.style.borderColor = '#4caf50';
+            } else {
+                dislikeBasket.appendChild(this);
+                this.style.borderColor = '#ff9800';
+            }
+
+            selectedTapMealItem = this;
+            speakText(this.getAttribute('data-label'));
+            generateOrUpdateWord(4, 'food', this.getAttribute('data-text'), this.getAttribute('data-label'));
+            saveAppState();
+        };
+        return dragItem;
+    }
+    
     function markMealDone() {
         if (mealStatus[currentMealIndex]) return;
-
-        // 잠금 설정된 학생이 글씨를 거의 안 쓰고 넘어가려 하면 차단 (최소 160px 이상 획 그리기 필수)
-        if (isCurrentStudentLocked() && currentMealStrokeDistance < 160) {
-            const warn = document.getElementById('lockCanvasWarning');
-            warn.style.display = 'block';
-            speakText(`${mealMenus[currentMealIndex].label} 글자를 끝까지 따라 써야 넘어갈 수 있어요!`);
-            return;
-        }
-
-        document.getElementById('lockCanvasWarning').style.display = 'none';
         mealStatus[currentMealIndex] = true;
         fireConfetti(30);
         renderMealTabs();
+        
+        const mealPool = document.getElementById('meal-drag-pool');
+        const ph = document.getElementById('meal-pool-placeholder');
+        if (ph) ph.style.display = 'none';
+
+        const emoji = mealMenus[currentMealIndex].emoji;
+        const label = mealMenus[currentMealIndex].label;
+
+        const dragItem = createMealBasketItem(emoji, label);
+        mealPool.appendChild(dragItem);
         
         if(mealStatus.every(s => s === true)) {
             document.getElementById('mealWorkspace').classList.add('hidden');
@@ -2029,15 +1600,26 @@ function triggerIcsDownload(icsContent, filename) {
         saveAppState();
     }
 
+    function tapDropMealBasket(basketDiv, type) {
+        if(selectedTapMealItem) {
+            const targetContainer = basketDiv.querySelector('div[id^="basket-"]');
+            targetContainer.appendChild(selectedTapMealItem);
+            selectedTapMealItem.style.borderColor = (type === 'like') ? '#4caf50' : '#ff9800';
+            
+            if (type === 'like') {
+                generateOrUpdateWord(4, 'food', selectedTapMealItem.getAttribute('data-text'), selectedTapMealItem.getAttribute('data-label'));
+            }
+            selectedTapMealItem = null;
+            saveAppState();
+        }
+    }
+
     function showMealFinalBoard() {
         document.getElementById('mealActivityView').classList.add('hidden');
         document.getElementById('mealFinalView').classList.remove('hidden');
-        const locked = isCurrentStudentLocked();
         for(let i=0; i<6; i++) {
             if (mealMenus[i]) {
-                document.getElementById('pos' + i).innerHTML = locked
-                    ? `<span style="font-size:1.2em;">${mealMenus[i].emoji}</span><span style="font-size:0.55em;">${mealMenus[i].label}</span>`
-                    : `<span class="tray-emoji" style="margin:0;">${mealMenus[i].emoji}</span>`;
+                document.getElementById('pos' + i).innerHTML = `<span class="tray-emoji" style="margin:0;">${mealMenus[i].emoji}</span>`;
             }
         }
         speakText("우와! 오늘의 급식판이 완성되었어요!");
@@ -2055,327 +1637,12 @@ function triggerIcsDownload(icsContent, filename) {
         for(let i=0; i<6; i++) {
             document.getElementById('btn_m' + i + '_icon').innerText = '❓';
             document.getElementById('m' + i + '_emoji_val').value = '❓';
-            const cInp = document.getElementById(`m${i}_custom_text`);
-            if (cInp) {
-                cInp.value = '';
-                cInp.classList.remove('filled-ok');
-            }
         }
+
+        document.getElementById('basket-like').innerHTML = '';
+        document.getElementById('basket-dislike').innerHTML = '';
+        document.getElementById('meal-drag-pool').innerHTML = '<span id="meal-pool-placeholder" style="color:#999; font-weight:bold;">메뉴를 완성하면 그림 조각이 생겨요!</span>';
         saveAppState();
-    }
-
-    /* =========================================================
-       ☑️ STEP 5: 5가지 하루 기록 체크리스트
-       ========================================================= */
-    function buildStep5Checklist() {
-        const weekDays = ['일', '월', '화', '수', '목', '금', '토'];
-
-        // 1. 날짜 옵션 생성
-        const dateWrap = document.getElementById('chkOptions_date');
-        dateWrap.innerHTML = '';
-        const dayNum = selectedDayNum || new Date().getDate();
-        const dw = weekDays[(dayNum - 1) % 7];
-        const dateLabel = `11월 ${dayNum}일 ${dw}요일`;
-        createChoiceChip(dateWrap, 'date', '📅', dateLabel);
-
-        // 2. 날씨 옵션 생성
-        const weatherWrap = document.getElementById('chkOptions_weather');
-        weatherWrap.innerHTML = '';
-        const weathers = [
-            { emoji: '☀️', label: '맑음' },
-            { emoji: '☁️', label: '흐림' },
-            { emoji: '🌧️', label: '비' },
-            { emoji: '❄️', label: '눈' },
-            { emoji: '🌬️', label: '바람' }
-        ];
-        weathers.forEach(w => createChoiceChip(weatherWrap, 'weather', w.emoji, w.label));
-
-        // 3. 좋아하는 수업 옵션 생성
-        const subjWrap = document.getElementById('chkOptions_subj');
-        subjWrap.innerHTML = '';
-        const timetableSubjs = [];
-        document.querySelectorAll('#step3 .drop-zone[data-type="sub"]').forEach(z => {
-            const raw = z.innerText.trim();
-            if (raw) {
-                const em = (raw.match(/[\p{Emoji}\u200d]+/gu) || ['📚'])[0];
-                const lbl = raw.replace(/[\p{Emoji}\u200d]/gu, '').trim();
-                if (lbl && !timetableSubjs.some(s => s.label === lbl)) {
-                    timetableSubjs.push({ emoji: em, label: lbl });
-                }
-            }
-        });
-        const subjList = timetableSubjs.length > 0 ? timetableSubjs : DEFAULT_SUBJECT_OPTIONS;
-        subjList.forEach(s => createChoiceChip(subjWrap, 'subj', s.emoji, s.label));
-
-        // 4. 좋아하는 반찬 옵션 생성
-        const foodWrap = document.getElementById('chkOptions_food');
-        foodWrap.innerHTML = '';
-        const uniqueMeals = [];
-        if (mealMenus && mealMenus.length > 0) {
-            mealMenus.forEach(m => {
-                if (m && m.emoji !== '❓' && !uniqueMeals.some(u => u.label === m.label && u.emoji === m.emoji)) {
-                    uniqueMeals.push(m);
-                }
-            });
-        }
-        const foodList = uniqueMeals.length > 0 ? uniqueMeals : DEFAULT_FOOD_OPTIONS;
-        foodList.forEach(f => createChoiceChip(foodWrap, 'food', f.emoji, f.label));
-
-        // 5. 맛있게 먹었는지 옵션 생성
-        const eatenWrap = document.getElementById('chkOptions_eaten');
-        eatenWrap.innerHTML = '';
-        EATEN_OPTIONS.forEach(e => createChoiceChip(eatenWrap, 'eaten', e.emoji, e.label));
-
-        if (!checklistState.date.label && selectedDayNum) {
-            selectChecklistOption('date', '📅', dateLabel, true);
-        }
-        if (!checklistState.weather.label && selectedWeatherName) {
-            selectChecklistOption('weather', WEATHER_ICON_MAP[selectedWeatherName] || '☀️', selectedWeatherName, true);
-        }
-
-        refreshChecklistUI();
-    }
-
-    function createChoiceChip(container, key, emoji, label) {
-        const chip = document.createElement('div');
-        chip.className = 'pic-choice-chip';
-        chip.setAttribute('data-label', label);
-        chip.innerHTML = `<span class="c-ico">${emoji}</span><span>${label}</span>`;
-        chip.onclick = () => selectChecklistOption(key, emoji, label, false);
-        container.appendChild(chip);
-    }
-
-    function selectChecklistOption(key, emoji, label, isSilent) {
-        checklistState[key] = { checked: true, emoji, label };
-        const selfInput = document.getElementById(`selfInput_${key}`);
-        if (selfInput) selfInput.value = label;
-
-        currentTraceWord = label;
-        memoTraceDataUrl = null;
-
-        refreshChecklistUI();
-        redrawMemoTraceCanvas();
-
-        if (!isSilent) {
-            speakText(`${label}, 체크 완료!`);
-            if (Object.values(checklistState).every(item => item.checked)) {
-                fireConfetti(25);
-            }
-        }
-        saveAppState();
-    }
-
-    function onSelfWrite(key, val) {
-        const trimmed = val.trim();
-        if (trimmed) {
-            checklistState[key].checked = true;
-            checklistState[key].label = trimmed;
-            currentTraceWord = trimmed;
-        } else {
-            checklistState[key].checked = false;
-            checklistState[key].label = '';
-        }
-        refreshChecklistUI();
-        redrawMemoTraceCanvas();
-        saveAppState();
-    }
-
-    function toggleChecklistRow(key) {
-        checklistState[key].checked = !checklistState[key].checked;
-        if (checklistState[key].checked && !checklistState[key].label) {
-            const firstChip = document.querySelector(`#chkOptions_${key} .pic-choice-chip`);
-            if (firstChip) {
-                checklistState[key].label = firstChip.getAttribute('data-label');
-            }
-        }
-        if (checklistState[key].checked) {
-            speakText(`${checklistState[key].label || '항목'} 체크!`);
-        }
-        refreshChecklistUI();
-        saveAppState();
-    }
-
-    function refreshChecklistUI() {
-        ['date', 'weather', 'subj', 'food', 'eaten'].forEach(key => {
-            const st = checklistState[key];
-            const rowEl = document.getElementById(`chkRow_${key}`);
-            const iconEl = document.getElementById(`chkIcon_${key}`);
-            const selfInput = document.getElementById(`selfInput_${key}`);
-
-            if (rowEl && iconEl) {
-                rowEl.classList.toggle('checked', st.checked);
-                iconEl.innerText = st.checked ? '☑️' : '⬜';
-            }
-            if (selfInput && st.label && document.activeElement !== selfInput) {
-                selfInput.value = st.label;
-            }
-
-            document.querySelectorAll(`#chkOptions_${key} .pic-choice-chip`).forEach(chip => {
-                chip.classList.toggle('selected', st.checked && chip.getAttribute('data-label') === st.label);
-            });
-        });
-    }
-
-    function redrawMemoTraceCanvas() {
-        const canvas = document.getElementById('memoTraceCanvas');
-        if (!canvas) return;
-        const wrapper = canvas.parentElement;
-        if (wrapper.offsetWidth === 0) return;
-
-        canvas.width = wrapper.offsetWidth * 2;
-        canvas.height = wrapper.offsetHeight * 2;
-        const ctx = canvas.getContext('2d');
-        ctx.scale(2, 2);
-
-        const w = wrapper.offsetWidth;
-        const h = wrapper.offsetHeight;
-        ctx.clearRect(0, 0, w, h);
-
-        const pickedWords = ['weather', 'subj', 'food']
-            .map(k => checklistState[k].label)
-            .filter(Boolean);
-
-        const traceText = currentTraceWord || (pickedWords.length > 0 ? pickedWords.join(' · ') : "위에서 그림을 눌러 체크해 보세요");
-
-        let fontSize = traceText.length > 14 ? 36 : 46;
-        ctx.font = `bold ${fontSize}px 'Malgun Gothic'`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#dcdcdc";
-        ctx.fillText(traceText, w / 2, h / 2);
-
-        ctx.strokeStyle = "#1565c0";
-        ctx.lineWidth = 10;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-
-        if (memoTraceDataUrl) {
-            const img = new Image();
-            img.onload = () => ctx.drawImage(img, 0, 0, w, h);
-            img.src = memoTraceDataUrl;
-        }
-    }
-
-    function clearMemoTraceCanvas() {
-        memoTraceDataUrl = null;
-        redrawMemoTraceCanvas();
-        saveAppState();
-    }
-
-    function initMemoTraceCanvasEvents() {
-        const canvas = document.getElementById('memoTraceCanvas');
-        if (!canvas) return;
-
-        const getCoords = (e) => {
-            const rect = canvas.getBoundingClientRect();
-            const cx = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
-            const cy = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
-            return { x: cx - rect.left, y: cy - rect.top };
-        };
-
-        const start = (e) => {
-            e.preventDefault();
-            isMemoTracing = true;
-            const ctx = canvas.getContext('2d');
-            const { x, y } = getCoords(e);
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-        };
-
-        const moveDraw = (e) => {
-            if (!isMemoTracing) return;
-            e.preventDefault();
-            const ctx = canvas.getContext('2d');
-            const { x, y } = getCoords(e);
-            ctx.lineTo(x, y);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-        };
-
-        const stop = () => {
-            if (isMemoTracing) {
-                isMemoTracing = false;
-                memoTraceDataUrl = canvas.toDataURL();
-                saveAppState();
-            }
-        };
-
-        canvas.addEventListener('mousedown', start);
-        canvas.addEventListener('mousemove', moveDraw);
-        canvas.addEventListener('mouseup', stop);
-        canvas.addEventListener('mouseout', stop);
-        canvas.addEventListener('touchstart', start, { passive: false });
-        canvas.addEventListener('touchmove', moveDraw, { passive: false });
-        canvas.addEventListener('touchend', stop);
-    }
-
-    function speakChecklistSummary() {
-        const d = checklistState.date.label || '오늘';
-        const w = checklistState.weather.label || '맑음';
-        const s = checklistState.subj.label || '수업';
-        const f = checklistState.food.label || '급식';
-        const e = checklistState.eaten.label || '맛있게 먹었어요';
-        speakText(`${d}, 날씨는 ${w}, 좋아하는 수업은 ${s}, 좋아하는 반찬은 ${f}, ${e}!`);
-    }
-
-    function saveDailyRecordToHistory() {
-        const student = activeStudent || '우리 반 친구';
-        const dateLabel = checklistState.date.label || (selectedDayNum ? `11월 ${selectedDayNum}일` : getTodayDateString());
-
-        const wStr = checklistState.weather.label ? `${checklistState.weather.emoji}${checklistState.weather.label}` : '☀️맑음';
-        const sStr = checklistState.subj.label ? `${checklistState.subj.emoji}${checklistState.subj.label}` : '🎨수업';
-        const fStr = checklistState.food.label ? `${checklistState.food.emoji}${checklistState.food.label}` : '🍚급식';
-        const eStr = checklistState.eaten.label ? `${checklistState.eaten.emoji}${checklistState.eaten.label.split(' ')[0]}` : '😋잘먹음';
-
-        const summaryStr = `${wStr} | ${sStr} | ${fStr} | ${eStr}`;
-
-        let list = [];
-        try {
-            const raw = localStorage.getItem(HISTORY_KEY);
-            if (raw) list = JSON.parse(raw);
-        } catch (e) {}
-
-        const existingIdx = list.findIndex(item => item.student === student && item.dateLabel === dateLabel);
-        const entry = { student, dateLabel, summaryStr };
-        if (existingIdx > -1) {
-            list[existingIdx] = entry;
-        } else {
-            list.unshift(entry);
-        }
-
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 30)));
-        renderHistoryLog();
-        fireConfetti(35);
-        speakChecklistSummary();
-    }
-
-    function renderHistoryLog() {
-        const container = document.getElementById('historyLogList');
-        if (!container) return;
-        let list = [];
-        try {
-            const raw = localStorage.getItem(HISTORY_KEY);
-            if (raw) list = JSON.parse(raw);
-        } catch (e) {}
-
-        const filtered = activeStudent ? list.filter(i => i.student === activeStudent) : list;
-        if (filtered.length === 0) {
-            container.innerHTML = `<div style="color:#666; font-weight:bold;">위에 있는 [기록 도장 찍기] 버튼을 누르면 내 기록이 모여요!</div>`;
-            return;
-        }
-
-        container.innerHTML = '';
-        filtered.forEach(item => {
-            const card = document.createElement('div');
-            card.className = 'history-chip';
-            card.innerHTML = `
-                <div style="color:#3949ab; font-size:1rem; margin-bottom:3px;">☑️ ${item.dateLabel} (${item.student})</div>
-                <div style="color:#333; font-size:1.05rem;">${item.summaryStr}</div>
-            `;
-            card.onclick = () => speakText(`${item.dateLabel}, ${item.summaryStr.replace(/\|/g, ', ')}`);
-            container.appendChild(card);
-        });
     }
 
     /* === 감정 온도계 === */
@@ -2412,10 +1679,10 @@ function triggerIcsDownload(icsContent, filename) {
     function updateSummaryBoard() {
         let displayStudent = activeStudent || "김민주";
         let dateText = document.getElementById('dateText').innerText;
-        document.getElementById('res-date').innerText = dateText.includes("눌러주세요") ? (checklistState.date.label || "날짜를 선택해주세요") : dateText;
+        document.getElementById('res-date').innerText = dateText.includes("눌러주세요") ? "날짜를 선택해주세요" : dateText;
         
         let weatherHtml = document.getElementById('weatherText').innerHTML;
-        document.getElementById('res-weather').innerHTML = weatherHtml.includes("날씨는?") ? (checklistState.weather.label || "날씨를 선택해주세요") : weatherHtml;
+        document.getElementById('res-weather').innerHTML = weatherHtml.includes("날씨는?") ? "날씨를 선택해주세요" : weatherHtml;
 
         document.getElementById('finalGreeting').innerHTML = `선생님! <u>${displayStudent}</u>(이)가 완성했어요! 🙌`;
 
@@ -2425,17 +1692,17 @@ function triggerIcsDownload(icsContent, filename) {
         let fbEmoji = STUDENT_FALLBACK_EMOJI[displayStudent] || '🙂';
         
         document.getElementById('res-emotion').innerHTML = `
-            <div style="display:flex; align-items:center; justify-content:center; gap:14px; width:100%;">
+            <div style="display:flex; align-items:center; justify-content:center; gap:18px; width:100%;">
                 <img src="${displayStudent}.jpg" class="student-photo" alt="${displayStudent} 사진" onerror="handleImgError(this, '${fbEmoji}')">
-                <div style="font-size:1.6rem; font-weight:bold; color:#7986cb;">➡</div>
+                <div style="font-size:1.8rem; font-weight:bold; color:#7986cb;">➡</div>
                 <div style="text-align:center;">
-                    <div style="font-size:3.2rem; margin-bottom:2px;">${face}</div>
-                    <div style="font-size:1.2rem; font-weight:bold; color:#e65100;">${text}</div>
+                    <div style="font-size:3.5rem; margin-bottom:4px;">${face}</div>
+                    <div style="font-size:1.25rem; font-weight:bold; color:#e65100;">${text}</div>
                 </div>
             </div>`;
 
         // 시간표 요약
-        let tableHTML = '<table style="width:100%; border-collapse: collapse; font-size:1rem; margin-top:4px;"><tr><th style="background:#f9f9f9; padding:4px; border:1px solid #ccc; width:28%;">교시</th><th style="background:#f9f9f9; padding:4px; border:1px solid #ccc; width:72%;">과목</th></tr>';
+        let tableHTML = '<table style="width:100%; border-collapse: collapse; font-size:1.05rem; margin-top:5px;"><tr><th style="background:#f9f9f9; padding:5px; border:1px solid #ccc; width:25%;">교시</th><th style="background:#f9f9f9; padding:5px; border:1px solid #ccc; width:75%;">과목</th></tr>';
         let rows = document.querySelectorAll('#step3 table tr');
         for(let i=1; i<rows.length; i++) {
             let cols = rows[i].querySelectorAll('td');
@@ -2444,8 +1711,8 @@ function triggerIcsDownload(icsContent, filename) {
                 let subject = cols[1].innerText.trim() || "-";
                 let rowBg = period.includes("점심") ? 'background-color: #fff9c4;' : '';
                 tableHTML += `<tr style="${rowBg}">
-                    <td style="border:1px solid #ccc; padding:4px; text-align:center; font-weight:${period.includes('점심')?'bold':'normal'}; color:${period.includes('점심')?'#f57f17':''}">${period}</td>
-                    <td style="border:1px solid #ccc; padding:4px; text-align:center; color:${period.includes('점심')?'#e65100':'#2e7d32'}; font-weight:bold;">${subject}</td>
+                    <td style="border:1px solid #ccc; padding:5px; text-align:center; font-weight:${period.includes('점심')?'bold':'normal'}; color:${period.includes('점심')?'#f57f17':''}">${period}</td>
+                    <td style="border:1px solid #ccc; padding:5px; text-align:center; color:${period.includes('점심')?'#e65100':'#2e7d32'}; font-weight:bold;">${subject}</td>
                 </tr>`;
             }
         }
@@ -2455,36 +1722,27 @@ function triggerIcsDownload(icsContent, filename) {
         // 급식 요약
         let mealContainer = document.getElementById('trayContainer');
         if(mealStatus.some(s => s === true)) { 
+            for(let i=0; i<6; i++) {
+                if (mealMenus[i]) {
+                    document.getElementById('pos' + i).innerHTML = `<span class="tray-emoji" style="margin:0;">${mealMenus[i].emoji}</span>`;
+                }
+            }
             let clonedTray = mealContainer.cloneNode(true);
             clonedTray.id = "summaryTray";
-            clonedTray.style.transform = "scale(0.78)";
+            clonedTray.style.transform = "scale(0.82)";
             clonedTray.style.transformOrigin = "top center";
             document.getElementById('res-meal').innerHTML = "";
             document.getElementById('res-meal').appendChild(clonedTray);
         } else {
-            document.getElementById('res-meal').innerHTML = "<div style='color:#999; margin-top:20px; font-size:1.1rem; font-weight:bold;'>급식을 아직 완성하지 않았어요!</div>";
+            document.getElementById('res-meal').innerHTML = "<div style='color:#999; margin-top:20px; font-size:1.2rem; font-weight:bold;'>급식을 아직 완성하지 않았어요!</div>";
         }
-
-        // 나의 하루 체크리스트 요약 (STEP 5)
-        const items = [
-            { title: '날짜', st: checklistState.date },
-            { title: '날씨', st: checklistState.weather },
-            { title: '수업', st: checklistState.subj },
-            { title: '반찬', st: checklistState.food },
-            { title: '식사', st: checklistState.eaten }
-        ];
-        document.getElementById('res-memo').innerHTML = items.map(it => {
-            const mark = it.st.checked ? '☑️' : '⬜';
-            const val = it.st.label ? `${it.st.emoji} ${it.st.label}` : '선택 전';
-            return `<div style="background:white; width:94%; padding:6px 10px; border-radius:10px; border:1px solid #c8e6c9;">${mark} <b>${it.title}:</b> ${val}</div>`;
-        }).join('');
     }
 
     function speakFinalSummary() {
         let displayStudent = activeStudent || "김민주";
         let idx = Math.max(1, studentNames.indexOf(displayStudent) + 1);
         let emoText = document.getElementById(`t${idx}`).innerText;
-        speakText(`선생님! ${displayStudent} 학생이 오늘의 하루 한 장과 체크리스트를 모두 완성했어요! 오늘 기분은 ${emoText}`);
+        speakText(`선생님! ${displayStudent} 학생이 오늘의 하루 한 장을 모두 완성했어요! 오늘 기분은 ${emoText}`);
     }
 </script>
 </body>
