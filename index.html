@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>12월 하루 한장 (개인 태블릿 - 자동저장 완성본)</title>
+    <title>12월 하루 한장 (개인 태블릿 - 수준별 맞춤 완성본)</title>
     <style>
         :root {
             --main-bg: #fdfcf0;
@@ -38,6 +38,12 @@
         }
         .step-section.active { display: flex; animation: fadeIn 0.4s; }
         @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake-anim { animation: shake 0.4s ease; border-color: #f44336 !important; }
 
         h2 { font-size: 2.5rem; color: #333; margin: 0 0 10px 0; border-bottom: 5px solid var(--accent-color); padding-bottom: 5px; text-align: center; width: 100%; }
 
@@ -121,10 +127,27 @@
         .pop-animation { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 80% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
 
-        /* 급식 모드 (그림 매칭 전용) */
+        /* 급식 모드 */
         .hidden { display: none !important; }
         .btn-select-icon { font-size: 3rem; width: 85px; height: 85px; padding: 0; display: flex; justify-content: center; align-items: center; background: #fff9c4; border: 3px solid #fbc02d; border-radius: 15px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: 0.2s; }
         .btn-select-icon:active { transform: scale(0.9); }
+
+        /* 김민주, 송민서 전용 메뉴 이름 입력칸 */
+        .writer-only-input {
+            display: none;
+            width: 115px;
+            padding: 6px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            text-align: center;
+            border: 2px solid #7986cb;
+            border-radius: 8px;
+            background: #f8f9ff;
+            color: #283593;
+            box-sizing: border-box;
+            user-select: text;
+            -webkit-user-select: text;
+        }
         
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 9999; align-items: center; justify-content: center; }
         .modal-content2 { background: white; padding: 25px; border-radius: 20px; width: 90%; max-width: 550px; text-align: center; }
@@ -134,7 +157,7 @@
         .cat-btn span { font-size: 0.95rem; font-weight: bold; color: #555; margin-top: 5px; }
         .cat-btn:active { background: #e3f2fd; border-color: #2196f3; transform: scale(0.95); }
         
-        .menu-tab-btn { font-size: 2.3rem; min-width: 65px; height: 65px; display:flex; justify-content:center; align-items:center; border-radius: 15px; border: 3px solid #ccc; background-color: white; cursor: pointer; margin: 4px; padding: 0 10px; }
+        .menu-tab-btn { font-size: 1.5rem; min-width: 65px; height: 60px; display:flex; justify-content:center; align-items:center; gap: 5px; border-radius: 15px; border: 3px solid #ccc; background-color: white; cursor: pointer; margin: 4px; padding: 0 12px; font-weight: bold; }
         .menu-tab-btn.active { border-color: #ff9800; background-color: #fff3e0; transform: scale(1.08); box-shadow: 0 5px 15px rgba(255,152,0,0.3); }
         .menu-tab-btn.done { background-color: #c8e6c9; border-color: #4caf50; opacity: 0.85; }
         
@@ -144,18 +167,36 @@
         .brush-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #ccc; background: white; font-size: 20px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
         .brush-btn.active { border: 4px solid #3f51b5; background: #e8eaf6; }
         
-        #canvasContainer { position: relative; width: 100%; max-width: 600px; height: 320px; margin: 0 auto; background-color: #fffde7; border: 4px dashed #9e9e9e; border-radius: 20px; overflow: hidden; touch-action: none; }
+        #canvasContainer { position: relative; width: 100%; max-width: 600px; height: 320px; margin: 0 auto; background-color: #fffde7; border: 4px dashed #9e9e9e; border-radius: 20px; overflow: hidden; touch-action: none; transition: border-color 0.2s; }
         #scratchContent { position: absolute; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column; z-index: 1; pointer-events: none; }
         #scratchContent .bg-emoji { font-size: 140px; }
         #drawingCanvas { position: absolute; top: 0; left: 0; z-index: 2; width: 100%; height: 100%; touch-action: none; }
         
+        #btnMealDone {
+            background-color: #9c27b0; font-size: 1.7rem; padding: 15px; margin-top: 15px; width: 100%; border-radius: 12px; transition: all 0.25s;
+        }
+        #btnMealDone.locked {
+            background-color: #b0bec5;
+            color: #455a64;
+            box-shadow: none;
+        }
+
         #trayContainer { position: relative; display: inline-block; max-width: 750px; width: 100%; border-radius: 20px; box-shadow: 0 15px 30px rgba(0,0,0,0.25); }
         #trayImage { width: 100%; display: block; border-radius: 20px; }
         
         .tray-text { 
             position: absolute; transform: translate(-50%, -50%); 
-            display: flex; align-items: center; justify-content: center;
-            width: 100%; height: 100%; pointer-events: none;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            width: 100%; height: 100%; pointer-events: none; text-align: center;
+        }
+        .tray-label {
+            font-size: clamp(0.75rem, 1.8vw, 1.15rem);
+            font-weight: 900;
+            color: #222;
+            text-shadow: 2px 2px 0 white, -2px -2px 0 white, 2px -2px 0 white, -2px 2px 0 white;
+            line-height: 1.15;
+            word-break: keep-all;
+            margin-top: 2px;
         }
         #pos0 { left: 26%; top: 68%; font-size: clamp(2.5rem, 8vw, 5.5rem); width: 35%; height: 30%; } 
         #pos1 { left: 74%; top: 68%; font-size: clamp(2.5rem, 8vw, 5.5rem); width: 35%; height: 30%; } 
@@ -225,11 +266,12 @@
             background: #fff;
         }
 
-        /* 자동 복구 안내 토스트 배너 */
+        /* 안내 토스트 배너 */
         #restoreToast {
             display: none; position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
-            background: rgba(33, 33, 33, 0.9); color: white; padding: 12px 28px; border-radius: 30px;
+            background: rgba(33, 33, 33, 0.92); color: white; padding: 14px 28px; border-radius: 30px;
             font-size: 1.2rem; font-weight: bold; z-index: 5000; box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+            text-align: center; max-width: 90%;
         }
 
         .confetti { position: fixed; width: 15px; height: 15px; background-color: #f2d74e; z-index: 9999; pointer-events: none; animation: fall 3s linear forwards; }
@@ -533,7 +575,7 @@
         <h2>😋 우리가 만드는 오늘의 급식</h2>
         
         <div id="mealSetupView" style="background-color: #e0e0e0; padding: 20px; border-radius: 15px; width: 100%; max-width: 850px; box-sizing: border-box; margin-bottom: 15px;">
-            <p style="text-align:center; color:#e65100; margin-top:0; margin-bottom: 15px; font-size:1.3rem; font-weight:bold;">💡 전자칠판과 똑같은 반찬 그림을 찾아 눌러주세요.</p>
+            <p id="mealSetupGuide" style="text-align:center; color:#e65100; margin-top:0; margin-bottom: 15px; font-size:1.3rem; font-weight:bold;">💡 전자칠판과 똑같은 반찬 그림을 찾아 눌러주세요.</p>
             
             <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center;">
                 <div style="display:flex; flex-direction:column; align-items:center; gap:8px; background:white; padding:15px; border-radius:15px; box-shadow:0 4px 6px rgba(0,0,0,0.05);">
@@ -541,36 +583,42 @@
                     <button class="btn-select-icon" id="btn_m0_icon" onclick="openCategoryModal(0)">❓</button>
                     <input type="hidden" id="m0_emoji_val" value="❓">
                     <input type="hidden" id="m0_label_val" value="밥">
+                    <input type="text" id="m0_text_input" class="writer-only-input" placeholder="메뉴 이름" oninput="syncMealLabel(0)">
                 </div>
                 <div style="display:flex; flex-direction:column; align-items:center; gap:8px; background:white; padding:15px; border-radius:15px; box-shadow:0 4px 6px rgba(0,0,0,0.05);">
                     <span style="font-weight:bold; color:#555;">국 칸</span> 
                     <button class="btn-select-icon" id="btn_m1_icon" onclick="openCategoryModal(1)">❓</button>
                     <input type="hidden" id="m1_emoji_val" value="❓">
                     <input type="hidden" id="m1_label_val" value="국">
+                    <input type="text" id="m1_text_input" class="writer-only-input" placeholder="메뉴 이름" oninput="syncMealLabel(1)">
                 </div>
                 <div style="display:flex; flex-direction:column; align-items:center; gap:8px; background:white; padding:15px; border-radius:15px; box-shadow:0 4px 6px rgba(0,0,0,0.05);">
                     <span style="font-weight:bold; color:#555;">반찬 1</span> 
                     <button class="btn-select-icon" id="btn_m2_icon" onclick="openCategoryModal(2)">❓</button>
                     <input type="hidden" id="m2_emoji_val" value="❓">
                     <input type="hidden" id="m2_label_val" value="반찬">
+                    <input type="text" id="m2_text_input" class="writer-only-input" placeholder="메뉴 이름" oninput="syncMealLabel(2)">
                 </div>
                 <div style="display:flex; flex-direction:column; align-items:center; gap:8px; background:white; padding:15px; border-radius:15px; box-shadow:0 4px 6px rgba(0,0,0,0.05);">
                     <span style="font-weight:bold; color:#555;">반찬 2</span> 
                     <button class="btn-select-icon" id="btn_m3_icon" onclick="openCategoryModal(3)">❓</button>
                     <input type="hidden" id="m3_emoji_val" value="❓">
                     <input type="hidden" id="m3_label_val" value="반찬">
+                    <input type="text" id="m3_text_input" class="writer-only-input" placeholder="메뉴 이름" oninput="syncMealLabel(3)">
                 </div>
                 <div style="display:flex; flex-direction:column; align-items:center; gap:8px; background:white; padding:15px; border-radius:15px; box-shadow:0 4px 6px rgba(0,0,0,0.05);">
                     <span style="font-weight:bold; color:#555;">반찬 3</span> 
                     <button class="btn-select-icon" id="btn_m4_icon" onclick="openCategoryModal(4)">❓</button>
                     <input type="hidden" id="m4_emoji_val" value="❓">
                     <input type="hidden" id="m4_label_val" value="반찬">
+                    <input type="text" id="m4_text_input" class="writer-only-input" placeholder="메뉴 이름" oninput="syncMealLabel(4)">
                 </div>
                 <div style="display:flex; flex-direction:column; align-items:center; gap:8px; background:white; padding:15px; border-radius:15px; box-shadow:0 4px 6px rgba(0,0,0,0.05);">
                     <span style="font-weight:bold; color:#555;">메인 반찬</span> 
                     <button class="btn-select-icon" id="btn_m5_icon" onclick="openCategoryModal(5)">❓</button>
                     <input type="hidden" id="m5_emoji_val" value="❓">
                     <input type="hidden" id="m5_label_val" value="메인반찬">
+                    <input type="text" id="m5_text_input" class="writer-only-input" placeholder="메뉴 이름" oninput="syncMealLabel(5)">
                 </div>
             </div>
             
@@ -583,6 +631,7 @@
             <div id="mealWorkspace" style="background-color: white; padding: 15px; border-radius: 15px; border: 2px solid #ccc; width: 100%; box-sizing: border-box;">
                 <div class="toolbar">
                     <button class="mode-btn active" id="btnModeTrace" onclick="setMealMode('trace')">✍️ 따라그리기</button>
+                    <button class="mode-btn hidden" id="btnModeWrite" onclick="setMealMode('write')">📝 스스로 쓰기</button>
                     <button class="mode-btn" id="btnModeScratch" onclick="setMealMode('scratch')">🖐️ 문지르기</button>
                     <button class="mode-btn" id="btnModeStamp" onclick="setMealMode('stamp')">💮 콕! 찍기</button>
                     <div id="brushTools" style="display:flex; gap:5px; margin-left:10px; border-left:2px solid #ccc; padding-left:10px;">
@@ -603,7 +652,7 @@
                     <canvas id="drawingCanvas" width="1200" height="700"></canvas>
                 </div>
                 
-                <button class="btn" style="background-color: #9c27b0; font-size: 1.7rem; padding: 15px; margin-top: 15px; width: 100%; border-radius: 12px;" onclick="markMealDone()">✨ 참 잘했어요! (다음 칸으로)</button>
+                <button class="btn" id="btnMealDone" onclick="markMealDone()">✨ 참 잘했어요! (다음 칸으로)</button>
             </div>
             
             <div id="finalButtonContainer" class="hidden" style="margin-top: 15px; width:100%;">
@@ -808,8 +857,15 @@
 </div>
 
 <script>
-    const STORAGE_KEY = 'haru_hanjang_dec_personal_v1';
-    let isRestoring = false; // 복구 중 중복 저장 및 불필요한 음성 출력 방지 플래그
+    const STORAGE_KEY = 'haru_hanjang_dec_personal_v2';
+    let isRestoring = false;
+
+    // 메뉴 이름 따라쓰기가 필수인 학생 명단
+    const WRITER_STUDENTS = ['김민주', '송민서'];
+
+    function isWriterStudent() {
+        return WRITER_STUDENTS.includes(activeStudent);
+    }
 
     const STUDENT_FALLBACK_EMOJI = {
         '김민주': '👧🏻', '김현우': '👦🏻', '송민서': '👧🏼',
@@ -822,8 +878,17 @@
         imgEl.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
     }
 
+    let toastTimer = null;
+    function showToast(msg, duration = 2500) {
+        const toast = document.getElementById('restoreToast');
+        toast.innerText = msg;
+        toast.style.display = 'block';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.style.display = 'none'; }, duration);
+    }
+
     function speakText(text) {
-        if (isRestoring) return; // 새로고침 복구 시에는 음성 생략
+        if (isRestoring) return;
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(text);
@@ -877,6 +942,67 @@
     let isMealDrawing = false;
     let currentTargetMenuIndex = 0;
 
+    // 따라쓰기 검증용 변수 (김민주, 송민서 전용)
+    let drawnDistance = 0;
+    let lastDrawX = 0;
+    let lastDrawY = 0;
+
+    function getRequiredStrokeDistance() {
+        const text = (mealMenus[currentMealIndex] && mealMenus[currentMealIndex].label) ? mealMenus[currentMealIndex].label.trim() : '';
+        return Math.min(300, Math.max(100, text.length * 65));
+    }
+
+    function updateMealDoneButtonUI() {
+        const btn = document.getElementById('btnMealDone');
+        if (!btn) return;
+        if (!isWriterStudent() || mealStatus[currentMealIndex] || drawnDistance >= getRequiredStrokeDistance()) {
+            btn.classList.remove('locked');
+            btn.innerText = isWriterStudent() ? '✨ 다 썼어요! (다음 칸으로)' : '✨ 참 잘했어요! (다음 칸으로)';
+        } else {
+            btn.classList.add('locked');
+            btn.innerText = '✍️ 메뉴 이름을 먼저 따라 써야 넘어갈 수 있어요!';
+        }
+    }
+
+    // 학생 유형에 맞게 급식 UI 전환 (김민주, 송민서 vs 나머지 4명)
+    function applyStudentModeUI() {
+        const writer = isWriterStudent();
+        document.querySelectorAll('.writer-only-input').forEach(inp => {
+            inp.style.display = writer ? 'block' : 'none';
+        });
+
+        const guide = document.getElementById('mealSetupGuide');
+        if (guide) {
+            guide.innerText = writer
+                ? '💡 전자칠판을 보고 반찬 그림을 고른 뒤, 메뉴 이름을 확인하거나 적어주세요!'
+                : '💡 전자칠판과 똑같은 반찬 그림을 찾아 눌러주세요.';
+        }
+
+        const btnTrace = document.getElementById('btnModeTrace');
+        const btnWrite = document.getElementById('btnModeWrite');
+        const btnScratch = document.getElementById('btnModeScratch');
+        const btnStamp = document.getElementById('btnModeStamp');
+
+        if (writer) {
+            btnTrace.innerText = '✍️ 따라쓰기';
+            btnWrite.classList.remove('hidden');
+            btnScratch.classList.add('hidden');
+            btnStamp.classList.add('hidden');
+            if (currentMealMode === 'scratch' || currentMealMode === 'stamp') {
+                setMealMode('trace');
+            }
+        } else {
+            btnTrace.innerText = '✍️ 따라그리기';
+            btnWrite.classList.add('hidden');
+            btnScratch.classList.remove('hidden');
+            btnStamp.classList.remove('hidden');
+            if (currentMealMode === 'write') {
+                setMealMode('trace');
+            }
+        }
+        updateMealDoneButtonUI();
+    }
+
     const EMO_STATES = [
         { val: 95, face: "😍", text: "신나요!", color: "#ff9800" },
         { val: 75, face: "😊", text: "좋아요.", color: "#4caf50" },
@@ -909,7 +1035,8 @@
             for (let i = 0; i < 6; i++) {
                 mealSetup.push({
                     emoji: document.getElementById(`m${i}_emoji_val`).value,
-                    label: document.getElementById(`m${i}_label_val`).value
+                    label: document.getElementById(`m${i}_label_val`).value,
+                    customText: document.getElementById(`m${i}_text_input`).value
                 });
             }
 
@@ -1008,6 +1135,9 @@
                         document.getElementById(`btn_m${i}_icon`).innerHTML = m.emoji;
                         document.getElementById(`m${i}_emoji_val`).value = m.emoji;
                         document.getElementById(`m${i}_label_val`).value = m.label || '반찬';
+                        if (m.customText !== undefined) {
+                            document.getElementById(`m${i}_text_input`).value = m.customText;
+                        }
                     }
                 });
             }
@@ -1022,7 +1152,7 @@
                 renderMealTabs();
                 renderMealCanvas();
 
-                if ( mealStatus.every(s => s === true) ) {
+                if (mealStatus.every(s => s === true)) {
                     document.getElementById('mealWorkspace').classList.add('hidden');
                     document.getElementById('finalButtonContainer').classList.remove('hidden');
                 }
@@ -1041,7 +1171,7 @@
                         dragItem.style.borderColor = borderColor;
                         document.getElementById(containerId).appendChild(dragItem);
                         if (containerId === 'basket-like') {
-                            generateOrUpdateWord(4, 'food', item.emoji, item.label);
+                            generateOrUpdateWord(4, 'food', isWriterStudent() ? item.label : item.emoji, item.label);
                         }
                     };
 
@@ -1088,9 +1218,7 @@
             isRestoring = false;
 
             if (state.activeStudent || state.currentStep > 0) {
-                const toast = document.getElementById('restoreToast');
-                toast.style.display = 'block';
-                setTimeout(() => { toast.style.display = 'none'; }, 2500);
+                showToast('💾 방금 하던 활동을 안전하게 불러왔어요!');
             }
         } catch (e) {
             isRestoring = false;
@@ -1130,10 +1258,25 @@
                 t.classList.remove('highlight');
             }
         });
+
+        applyStudentModeUI();
         saveAppState();
     }
 
     function move(step) {
+        // 김민주, 송민서 학생은 급식 메뉴 이름을 모두 따라 쓰지 않으면 4단계에서 다음으로 이동 불가
+        if (!isRestoring && currentStep === 4 && step > 4 && isWriterStudent() && !mealStatus.every(s => s === true)) {
+            showToast(`✍️ ${activeStudent} 학생! 6가지 급식 메뉴 이름을 모두 따라 써야 넘어갈 수 있어요!`, 3000);
+            speakText(`${activeStudent} 학생, 급식 메뉴 이름을 모두 따라 써야 다음 활동으로 넘어갈 수 있어요.`);
+            const canvasBox = document.getElementById('canvasContainer');
+            if (canvasBox && !document.getElementById('mealActivityView').classList.contains('hidden')) {
+                canvasBox.classList.remove('shake-anim');
+                void canvasBox.offsetWidth;
+                canvasBox.classList.add('shake-anim');
+            }
+            return;
+        }
+
         document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
         document.getElementById(`step${step}`).classList.add('active');
         document.getElementById('progressBar').style.width = ((step + 1) / (totalSteps + 1)) * 100 + "%";
@@ -1358,11 +1501,21 @@
     function closeCategoryModal() {
         document.getElementById('categoryModal').style.display = 'none';
     }
+
+    function syncMealLabel(index) {
+        const val = document.getElementById(`m${index}_text_input`).value.trim();
+        if (val) {
+            document.getElementById(`m${index}_label_val`).value = val;
+        }
+        saveAppState();
+    }
     
     function selectMealCategory(emoji, label) {
         document.getElementById('btn_m' + currentTargetMenuIndex + '_icon').innerHTML = emoji;
         document.getElementById('m' + currentTargetMenuIndex + '_emoji_val').value = emoji;
         document.getElementById('m' + currentTargetMenuIndex + '_label_val').value = label;
+        const textInp = document.getElementById('m' + currentTargetMenuIndex + '_text_input');
+        if (textInp) textInp.value = label;
         speakText(label);
         closeCategoryModal();
         saveAppState();
@@ -1371,16 +1524,23 @@
     function startMealActivity() {
         for(let i=0; i<6; i++) {
             let val = document.getElementById('m' + i + '_emoji_val').value;
-            let lbl = document.getElementById('m' + i + '_label_val').value;
+            let customTxt = document.getElementById('m' + i + '_text_input').value.trim();
+            let lbl = (isWriterStudent() && customTxt) ? customTxt : document.getElementById('m' + i + '_label_val').value;
             if(val === '❓' || val === '') {
                 speakText("물음표 칸을 눌러 모든 반찬 그림을 골라주세요!");
                 alert("모든 칸에 알맞은 반찬 그림을 선택해주세요!");
+                return;
+            }
+            if (isWriterStudent() && !lbl) {
+                speakText("모든 반찬의 메뉴 이름을 적어주세요!");
+                alert("모든 칸에 메뉴 이름을 적어주세요!");
                 return;
             }
             mealMenus[i] = { emoji: val, label: lbl };
         }
         document.getElementById('mealSetupView').classList.add('hidden');
         document.getElementById('mealActivityView').classList.remove('hidden');
+        applyStudentModeUI();
         renderMealTabs();
         selectMealMenu(0);
         saveAppState();
@@ -1393,7 +1553,8 @@
             if (!mealMenus[i]) continue;
             let btn = document.createElement('button');
             btn.className = 'menu-tab-btn' + (mealStatus[i] ? ' done' : '') + (currentMealIndex === i ? ' active' : '');
-            btn.innerHTML = (mealStatus[i] ? '⭐' : '') + mealMenus[i].emoji;
+            const labelPart = isWriterStudent() ? `<span style="font-size:1.05rem;">${mealMenus[i].label}</span>` : '';
+            btn.innerHTML = (mealStatus[i] ? '⭐' : '') + mealMenus[i].emoji + labelPart;
             btn.onclick = () => selectMealMenu(i);
             tabsDiv.appendChild(btn);
         }
@@ -1407,19 +1568,25 @@
 
     function selectMealMenu(index) {
         currentMealIndex = index;
+        drawnDistance = 0;
         renderMealTabs();
         speakCurrentMeal();
         renderMealCanvas();
+        updateMealDoneButtonUI();
         saveAppState();
     }
 
     function setMealMode(mode) {
+        if (isWriterStudent() && (mode === 'scratch' || mode === 'stamp')) {
+            mode = 'trace';
+        }
         currentMealMode = mode;
         document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
         if(mode === 'trace') document.getElementById('btnModeTrace').classList.add('active');
+        if(mode === 'write') document.getElementById('btnModeWrite').classList.add('active');
         if(mode === 'scratch') document.getElementById('btnModeScratch').classList.add('active');
         if(mode === 'stamp') document.getElementById('btnModeStamp').classList.add('active');
-        document.getElementById('brushTools').style.display = (mode === 'trace') ? 'flex' : 'none';
+        document.getElementById('brushTools').style.display = (mode === 'trace' || mode === 'write') ? 'flex' : 'none';
         renderMealCanvas();
     }
 
@@ -1441,19 +1608,82 @@
         const h = mealCanvas.offsetHeight;
         if (!mealMenus[currentMealIndex]) return;
 
+        // 캔버스를 새로 그리거나 지우면 쓰기 진행량 초기화
+        drawnDistance = 0;
+        updateMealDoneButtonUI();
+
         const emoji = mealMenus[currentMealIndex].emoji;
+        const text = mealMenus[currentMealIndex].label || '';
         const scContent = document.getElementById('scratchContent');
         ctx.globalCompositeOperation = 'source-over';
         ctx.clearRect(0, 0, w, h);
 
         if (currentMealMode === 'trace') {
             scContent.style.display = 'none';
-            ctx.font = "140px Arial";
-            ctx.fillStyle = "rgba(0, 0, 0, 0.22)"; 
+
+            if (isWriterStudent()) {
+                // 김민주, 송민서: 메뉴 이름 글자 따라쓰기 가이드 표시
+                let fontSize = text.length > 6 ? 48 : 64;
+                ctx.font = `bold ${fontSize}px 'Malgun Gothic'`;
+                let maxWidth = w - 60;
+                let words = text.split('');
+                let lines = [];
+                let currentLine = words[0] || "";
+                for (let i = 1; i < words.length; i++) {
+                    if (ctx.measureText(currentLine + words[i]).width < maxWidth) {
+                        currentLine += words[i];
+                    } else {
+                        lines.push(currentLine);
+                        currentLine = words[i];
+                    }
+                }
+                lines.push(currentLine);
+
+                let lineSpacing = fontSize * 1.25;
+                let startY = (h / 2) + 32 - ((lines.length - 1) * lineSpacing / 2);
+
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.font = "68px Arial";
+                ctx.fillText(emoji, w / 2, Math.max(55, startY - 78));
+
+                ctx.font = `bold ${fontSize}px 'Malgun Gothic'`;
+                ctx.fillStyle = "rgba(100, 100, 100, 0.14)";
+                ctx.strokeStyle = "rgba(100, 100, 100, 0.45)";
+                ctx.lineWidth = 3;
+                for (let i = 0; i < lines.length; i++) {
+                    ctx.fillText(lines[i], w / 2, startY + (i * lineSpacing));
+                    ctx.strokeText(lines[i], w / 2, startY + (i * lineSpacing));
+                }
+            } else {
+                // 나머지 학생: 반찬 그림 따라그리기
+                ctx.font = "140px Arial";
+                ctx.fillStyle = "rgba(0, 0, 0, 0.22)"; 
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(emoji, w/2, h/2);
+            }
+            
+            ctx.strokeStyle = "#3f51b5"; 
+            ctx.lineWidth = mealBrushSize;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+
+        } else if (currentMealMode === 'write') {
+            scContent.style.display = 'none';
+
+            ctx.font = "bold 32px 'Malgun Gothic'";
+            ctx.fillStyle = "#5c6bc0";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(emoji, w/2, h/2);
-            
+            ctx.fillText("보고 써보세요: " + emoji + " " + text, w/2, 42);
+
+            ctx.strokeStyle = "#cfd8dc";
+            ctx.lineWidth = 3;
+            ctx.setLineDash([10, 10]);
+            ctx.strokeRect(w * 0.08, 78, w * 0.84, h - 98);
+            ctx.setLineDash([]);
+
             ctx.strokeStyle = "#3f51b5"; 
             ctx.lineWidth = mealBrushSize;
             ctx.lineCap = "round";
@@ -1513,6 +1743,8 @@
         isMealDrawing = true;
         const ctx = document.getElementById('drawingCanvas').getContext('2d');
         const { x, y } = getMealCoords(e);
+        lastDrawX = x;
+        lastDrawY = y;
         ctx.beginPath();
         ctx.moveTo(x, y);
     }
@@ -1522,10 +1754,19 @@
         e.preventDefault();
         const ctx = document.getElementById('drawingCanvas').getContext('2d');
         const { x, y } = getMealCoords(e);
+        const dist = Math.hypot(x - lastDrawX, y - lastDrawY);
+        drawnDistance += dist;
+        lastDrawX = x;
+        lastDrawY = y;
+
         ctx.lineTo(x, y);
         ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(x, y);
+
+        if (isWriterStudent() && drawnDistance >= getRequiredStrokeDistance()) {
+            updateMealDoneButtonUI();
+        }
     }
 
     function stopMealDrawing() { isMealDrawing = false; }
@@ -1548,8 +1789,10 @@
     function createMealBasketItem(emoji, label) {
         const dragItem = document.createElement('div');
         dragItem.className = 'pop-animation';
-        dragItem.style.cssText = "font-size: 2.5rem; width: 62px; height: 62px; display:flex; justify-content:center; align-items:center; background: white; border: 3px solid #ff9800; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1);";
-        dragItem.innerText = emoji;
+        dragItem.style.cssText = isWriterStudent()
+            ? "font-size: 1.25rem; font-weight: bold; padding: 8px 14px; display:flex; justify-content:center; align-items:center; gap:5px; background: white; border: 3px solid #ff9800; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1);"
+            : "font-size: 2.5rem; width: 62px; height: 62px; display:flex; justify-content:center; align-items:center; background: white; border: 3px solid #ff9800; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1);";
+        dragItem.innerText = isWriterStudent() ? `${emoji} ${label}` : emoji;
         dragItem.setAttribute('data-text', emoji);
         dragItem.setAttribute('data-label', label);
         
@@ -1568,13 +1811,28 @@
 
             selectedTapMealItem = this;
             speakText(this.getAttribute('data-label'));
-            generateOrUpdateWord(4, 'food', this.getAttribute('data-text'), this.getAttribute('data-label'));
+            const chipDisplay = isWriterStudent() ? this.getAttribute('data-label') : this.getAttribute('data-text');
+            generateOrUpdateWord(4, 'food', chipDisplay, this.getAttribute('data-label'));
             saveAppState();
         };
         return dragItem;
     }
     
     function markMealDone() {
+        // 김민주, 송민서 학생은 메뉴 이름을 따라 쓰지 않으면 넘어갈 수 없음
+        if (isWriterStudent() && !mealStatus[currentMealIndex] && drawnDistance < getRequiredStrokeDistance()) {
+            const menuName = mealMenus[currentMealIndex] ? mealMenus[currentMealIndex].label : '메뉴 이름';
+            showToast(`✍️ '${menuName}' 글자를 끝까지 따라 써야 넘어갈 수 있어요!`, 2800);
+            speakText(`${activeStudent} 학생! ${menuName} 글자를 예쁘게 따라 써야 다음으로 넘어갈 수 있어요.`);
+            const canvasBox = document.getElementById('canvasContainer');
+            if (canvasBox) {
+                canvasBox.classList.remove('shake-anim');
+                void canvasBox.offsetWidth;
+                canvasBox.classList.add('shake-anim');
+            }
+            return;
+        }
+
         if (mealStatus[currentMealIndex]) return;
         mealStatus[currentMealIndex] = true;
         fireConfetti(30);
@@ -1607,27 +1865,37 @@
             selectedTapMealItem.style.borderColor = (type === 'like') ? '#4caf50' : '#ff9800';
             
             if (type === 'like') {
-                generateOrUpdateWord(4, 'food', selectedTapMealItem.getAttribute('data-text'), selectedTapMealItem.getAttribute('data-label'));
+                const chipDisplay = isWriterStudent() ? selectedTapMealItem.getAttribute('data-label') : selectedTapMealItem.getAttribute('data-text');
+                generateOrUpdateWord(4, 'food', chipDisplay, selectedTapMealItem.getAttribute('data-label'));
             }
             selectedTapMealItem = null;
             saveAppState();
         }
     }
 
+    function renderTrayItems() {
+        for(let i=0; i<6; i++) {
+            if (mealMenus[i]) {
+                if (isWriterStudent()) {
+                    document.getElementById('pos' + i).innerHTML = `<span class="tray-emoji" style="font-size:0.75em; line-height:1;">${mealMenus[i].emoji}</span><span class="tray-label">${mealMenus[i].label}</span>`;
+                } else {
+                    document.getElementById('pos' + i).innerHTML = `<span class="tray-emoji" style="margin:0;">${mealMenus[i].emoji}</span>`;
+                }
+            }
+        }
+    }
+
     function showMealFinalBoard() {
         document.getElementById('mealActivityView').classList.add('hidden');
         document.getElementById('mealFinalView').classList.remove('hidden');
-        for(let i=0; i<6; i++) {
-            if (mealMenus[i]) {
-                document.getElementById('pos' + i).innerHTML = `<span class="tray-emoji" style="margin:0;">${mealMenus[i].emoji}</span>`;
-            }
-        }
+        renderTrayItems();
         speakText("우와! 오늘의 급식판이 완성되었어요!");
         saveAppState();
     }
 
     function resetMealActivity() {
         mealStatus = [false, false, false, false, false, false];
+        drawnDistance = 0;
         document.getElementById('mealFinalView').classList.add('hidden');
         document.getElementById('mealActivityView').classList.add('hidden');
         document.getElementById('finalButtonContainer').classList.add('hidden');
@@ -1637,6 +1905,7 @@
         for(let i=0; i<6; i++) {
             document.getElementById('btn_m' + i + '_icon').innerText = '❓';
             document.getElementById('m' + i + '_emoji_val').value = '❓';
+            document.getElementById('m' + i + '_text_input').value = '';
         }
 
         document.getElementById('basket-like').innerHTML = '';
@@ -1722,11 +1991,7 @@
         // 급식 요약
         let mealContainer = document.getElementById('trayContainer');
         if(mealStatus.some(s => s === true)) { 
-            for(let i=0; i<6; i++) {
-                if (mealMenus[i]) {
-                    document.getElementById('pos' + i).innerHTML = `<span class="tray-emoji" style="margin:0;">${mealMenus[i].emoji}</span>`;
-                }
-            }
+            renderTrayItems();
             let clonedTray = mealContainer.cloneNode(true);
             clonedTray.id = "summaryTray";
             clonedTray.style.transform = "scale(0.82)";
